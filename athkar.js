@@ -1211,6 +1211,9 @@ function qcfFont(name) {
 const JUZ_NAMES = ["الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس", "السابع", "الثامن", "التاسع", "العاشر", "الحادي عشر", "الثاني عشر", "الثالث عشر", "الرابع عشر", "الخامس عشر", "السادس عشر", "السابع عشر", "الثامن عشر", "التاسع عشر", "العشرون", "الحادي والعشرون", "الثاني والعشرون", "الثالث والعشرون", "الرابع والعشرون", "الخامس والعشرون", "السادس والعشرون", "السابع والعشرون", "الثامن والعشرون", "التاسع والعشرون", "الثلاثون"];
 // برواز أخضر بورد بينك (رسم خاص بالتطبيق)
 const MEDINA_TILE = "url(\"data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20'><rect width='20' height='20' fill='#c5e3b8'/><path d='M10 0L20 10L10 20L0 10Z' fill='#3f8a47'/><path d='M0 0Q8 4 10 10Q4 8 0 0M20 0Q12 4 10 10Q16 8 20 0M0 20Q4 12 10 10Q8 16 0 20M20 20Q16 12 10 10Q12 16 20 20' fill='#fff'/><g fill='#e895c4'><circle cx='10' cy='6.8' r='2.5'/><circle cx='10' cy='13.2' r='2.5'/><circle cx='6.8' cy='10' r='2.5'/><circle cx='13.2' cy='10' r='2.5'/></g><circle cx='10' cy='10' r='1.6' fill='#2f6b37'/></svg>") + "\")";
+// عنوان السورة: اسم السورة بس لكل الـ١١٤ (البسملة ليها سطرها لوحدها تحته)
+const QCF_SURAH_NAMES = "الفاتحة|البقرة|آل عمران|النساء|المائدة|الأنعام|الأعراف|الأنفال|التوبة|يونس|هود|يوسف|الرعد|إبراهيم|الحجر|النحل|الإسراء|الكهف|مريم|طه|الأنبياء|الحج|المؤمنون|النور|الفرقان|الشعراء|النمل|القصص|العنكبوت|الروم|لقمان|السجدة|الأحزاب|سبأ|فاطر|يس|الصافات|ص|الزمر|غافر|فصلت|الشورى|الزخرف|الدخان|الجاثية|الأحقاف|محمد|الفتح|الحجرات|ق|الذاريات|الطور|النجم|القمر|الرحمن|الواقعة|الحديد|المجادلة|الحشر|الممتحنة|الصف|الجمعة|المنافقون|التغابن|الطلاق|التحريم|الملك|القلم|الحاقة|المعارج|نوح|الجن|المزمل|المدثر|القيامة|الإنسان|المرسلات|النبأ|النازعات|عبس|التكوير|الانفطار|المطففين|الانشقاق|البروج|الطارق|الأعلى|الغاشية|الفجر|البلد|الشمس|الليل|الضحى|الشرح|التين|العلق|القدر|البينة|الزلزلة|العاديات|القارعة|التكاثر|العصر|الهمزة|الفيل|قريش|الماعون|الكوثر|الكافرون|النصر|المسد|الإخلاص|الفلق|الناس".split("|");
+const qcfHeadName = head => "سورة " + (QCF_SURAH_NAMES[head.sura - 1] || "");
 function MedinaPage({ pageNum, ayahs, activeAyah, onPick, onTouchStart, onTouchEnd, children }) {
   const starts = useQuarterStarts();
   const [page, setPageData] = useState(null);
@@ -1275,7 +1278,7 @@ function MedinaPage({ pageNum, ayahs, activeAyah, onPick, onTouchStart, onTouchE
           page.lines.map((l, li) => {
             const head = l.words.find(w => w.type === "surah_header");
             if (head) return E("div", { key: li, style: { background: MEDINA_TILE, padding: 4, margin: "4px 0", border: "1px solid #3f8a47" } },
-              E("div", { style: { background: "#fff", textAlign: "center", fontFamily: "'Amiri Quran','Amiri',serif", fontSize: 15, lineHeight: 2 } }, head.text));
+              E("div", { style: { background: "#fff", textAlign: "center", fontFamily: "'Amiri Quran','Amiri',serif", fontSize: 15, lineHeight: 2 } }, qcfHeadName(head)));
             return E("div", { key: li, "data-mline": li, style: { display: "flex", justifyContent: "center", lineHeight: 1.9 } },
               E("div", { style: { display: "flex", direction: "rtl", whiteSpace: "nowrap", fontSize: fit ? fit.size : 20, flexShrink: 0, width: fit && fit.full[li] ? "100%" : "auto", justifyContent: "space-between" } },
                 l.words.map((w, wi) => {
