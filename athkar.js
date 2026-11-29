@@ -438,24 +438,121 @@ function AthkarReader({ list, storageKey }) {
 // ثواب/فضل مختصر لبعض الأذكار المعروفة — بيتضاف بس لو النص متطابق مع
 // ذكر معروف فضله ثابت وموثّق، تحرزًا من اختراع فضل غير صحيح
 // ══════════════════════════════════════════════════════════════
+// الترتيب مهم: العبارة الأخص الأول. بيتقارن بعد إزالة التشكيل وتوحيد الحروف
+const thawabNorm = t => String(t).replace(/[ً-ٰٟۖ-ۭـ]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/[^ء-ي]+/g, " ").trim();
 const ATHKAR_THAWAB = [
-  [/آية الكرسي/, "من قالها حين يصبح أو يمسي أجير من الجن حتى يمسي أو يصبح، ومن قالها دبر كل صلاة لم يمنعه من دخول الجنة إلا أن يموت"],
-  [/سورة الإخلاص/, "من قرأ قل هو الله أحد والمعوذتين حين يصبح وحين يمسي ثلاث مرات كفتاه من كل شيء"],
-  [/حسبي الله لا إله إلا هو/, "من قالها سبع مرات حين يصبح وحين يمسي كفاه الله ما أهمه من أمر الدنيا والآخرة"],
-  [/سيد الاستغفار/, "من قالها موقنًا بها حين يمسي فمات في ليلته دخل الجنة، وكذلك حين يصبح"],
-  [/أستغفر الله وأتوب إليه/, "من لزم الاستغفار جعل الله له من كل همٍّ فرجًا، ومن كل ضيق مخرجًا، ورزقه من حيث لا يحتسب"],
-  [/زنة عرشه، ومداد كلماته/, "من أحب الكلام إلى الله: سبحان الله وبحمده، وهي كلمة خفيفة على اللسان ثقيلة في الميزان"],
-  [/لا إله إلا الله وحده لا شريك له، له الملك وله الحمد/, "من قالها عشر مرات كان كمن أعتق أربعة أنفس من ولد إسماعيل"],
-  [/رضيت بالله رب/, "من قالها حين يصبح وحين يمسي كان حقًا على الله أن يُرضيه يوم القيامة"],
-  [/بسم الله الذي لا يضر مع اسمه شي/, "من قالها ثلاث مرات حين يصبح وحين يمسي لم يضره شيء"],
-  [/اللهم صل.{0,5}على محمد.{0,20}كما صليت على ابراهيم|اللهم صلِّ على محمدٍ وعلى آل محمدٍ كما صليت على إبراهيم/, "من صلى على النبي ﷺ صلاة واحدة صلى الله عليه بها عشرًا"],
-  [/اللهم إني أسألك العفو والعافية/, "العفو والعافية من أجمع ما يُسأل الله إياه، كما أوصى النبي ﷺ عمه العباس أن يسألهما لدنياه وآخرته"],
-  [/اللَّهُمَّ اهْدِنِي فِيمَنْ هَدَيْتَ/, "علّمه النبي ﷺ للحسن بن علي رضي الله عنهما ليدعو به في قنوت الوتر"],
-  [/أعوذ بكلمات الله التامات من شر ما خلق/, "من قالها حين يمسي لم تضره حُمَة (لدغة) تلك الليلة"],
-  [/اللهم عافني في بدني/, "من المداومة على سؤال الله العافية في البدن والسمع والبصر"]
-];
+  // ── آداب وأحاديث عن الأذان
+  ["من قال حين يسمع المؤذن", "من قالها حين يسمع المؤذن غُفر له ذنبه (رواه مسلم)"],
+  ["الدعاء بين الاذان والاقامه", "وقت يُرجى فيه قبول الدعاء، فاغتنمه"],
+  ["يقال مثل ما يقول المؤذن", "من ردد خلف المؤذن من قلبه دخل الجنة (رواه مسلم)"],
+  ["وانا اشهد ان لا اله الا الله", "من قالها حين يسمع المؤذن غُفر له ذنبه (رواه مسلم)"],
+  ["رب هذه الدعوه التامه", "من قالها بعد الأذان حلّت له شفاعة النبي ﷺ (رواه البخاري)"],
+  ["اقمها وادمها", "دعاء بإقامة الصلاة والمداومة عليها"],
+  // ── القرآن
+  ["الحي القيوم لا تاخذه سنه", "آية الكرسي أعظم آية في القرآن (رواه مسلم)، ومن قرأها عند النوم لم يزل عليه من الله حافظ حتى يصبح (رواه البخاري)"],
+  ["امن الرسول", "من قرأ الآيتين من آخر سورة البقرة في ليلة كفتاه (متفق عليه)"],
+  ["ذلك الكتاب لا ريب", "سورة البقرة أخذها بركة، والشيطان ينفر من البيت الذي تُقرأ فيه (رواه مسلم)"],
+  ["قل هو الله احد", "من قرأ الإخلاص والمعوذتين ثلاث مرات حين يصبح وحين يمسي كفته من كل شيء (رواه أبو داود والترمذي)"],
+  ["اعوذ برب الفلق", "من المعوذتين: تكفي مع الإخلاص من كل شيء إذا قيلت ثلاثًا صباحًا ومساءً"],
+  ["اعوذ برب الناس", "من المعوذتين: تكفي مع الإخلاص من كل شيء إذا قيلت ثلاثًا صباحًا ومساءً"],
+  // ── الصلاة على النبي والاستغفار
+  ["صل وسلم علي نبينا محمد", "من صلى على النبي ﷺ صلاة واحدة صلى الله عليه بها عشرًا (رواه مسلم)"],
+  ["انت ربي لا اله الا انت خلقتني", "سيد الاستغفار: من قاله موقنًا به فمات من يومه أو ليلته دخل الجنة (رواه البخاري)"],
+  ["استغفر الله ثلاث مرات", "كان النبي ﷺ يقوله إذا انصرف من صلاته (رواه مسلم)"],
+  ["استغفر الله واتوب اليه", "كان النبي ﷺ يستغفر الله ويتوب إليه في اليوم أكثر من سبعين مرة (رواه البخاري)"],
+  // ── التسبيح والتهليل
+  ["عدد خلقه ورضا نفسه", "كلمات تعدل في الميزان ذكرًا طويلًا، علّمها النبي ﷺ لأم المؤمنين جويرية (رواه مسلم)"],
+  ["تمام المائه", "من قالها دبر كل صلاة غُفرت خطاياه وإن كانت مثل زبد البحر (رواه مسلم)"],
+  ["سبحان الله مره", "تسبيح فاطمة: خير لك من خادم (متفق عليه)"],
+  ["سبحان الله عدد ما خلق", "تسبيح جامع يعظّم الأجر بلفظ قليل"],
+  ["حسبي الله لا اله الا هو", "ورد أن من قالها سبعًا حين يصبح وحين يمسي كفاه الله ما أهمه (رواه أبو داود)"],
+  ["لا اله الا انت سبحانك اني كنت من الظالمين", "دعوة ذي النون: ما دعا بها مسلم في شيء إلا استجاب الله له (رواه الترمذي)"],
+  ["رب العرش العظيم لا اله الا الله رب السماوات", "دعاء الكرب الذي كان النبي ﷺ يقوله عند الشدة (متفق عليه)"],
+  ["لا اله الا الله العظيم الحليم", "دعاء الكرب الذي كان النبي ﷺ يقوله عند الشدة (متفق عليه)"],
+  ["ولا نعبد الا اياه", "كان النبي ﷺ يهلل بهن دبر كل صلاة (رواه مسلم)"],
+  ["لا مانع لما اعطيت", "كان النبي ﷺ يقوله دبر كل صلاة مكتوبة (متفق عليه)"],
+  ["الذي لا يموت", "ذكر فيه توحيد وتوكل على الله وحمد له"],
+  // ── الصباح والمساء
+  ["اصبحنا واصبح الملك لله رب العالمين", "سؤال الله خير اليوم والاستعاذة من شره"],
+  ["اسالك خير هذه الليله", "سؤال الله خير الليلة والاستعاذة من شرها"],
+  ["اصبحنا واصبح الملك لله", "كان النبي ﷺ يقوله إذا أصبح (رواه مسلم)"],
+  ["امسينا وامسي الملك لله", "كان النبي ﷺ يقوله إذا أمسى (رواه مسلم)"],
+  ["بك اصبحنا", "تفويض الأمر لله في بداية اليوم"],
+  ["بك امسينا", "تفويض الأمر لله في بداية الليل"],
+  ["علي فطره الاسلام", "تجديد التوحيد والثبات على الإسلام"],
+  ["في نعمه وعافيه وستر", "طلب تمام النعمة والعافية والستر"],
+  ["ما اصبح بي من نعمه", "ورد أن من قالها حين يصبح فقد أدى شكر يومه (رواه أبو داود)"],
+  ["ما امسي بي من نعمه", "ورد أن من قالها حين يمسي فقد أدى شكر ليلته (رواه أبو داود)"],
+  ["حمله عرشك", "ورد أن من قالها أربع مرات أعتقه الله من النار (رواه أبو داود)"],
+  ["رب العرش الكريم ما شاء الله كان", "ذكر توكل وتسليم لمشيئة الله وقدرته"],
+  ["فاطر السماوات والارض عالم", "استعاذة من شر النفس والشيطان، تقال صباحًا ومساءً وعند النوم"],
+  ["عالم الغيب والشهاده فاطر", "استعاذة من شر النفس والشيطان، تقال صباحًا ومساءً وعند النوم"],
+  ["فاطر السموات", "استعاذة من شر النفس والشيطان، تقال صباحًا ومساءً وعند النوم"],
+  ["العفو والعافيه", "من أجمع الدعاء، ولم يكن النبي ﷺ يدعه صباحًا ومساءً (رواه أبو داود)"],
+  ["ناصيتي بيدك", "ما أصاب عبدًا همٌّ فقاله إلا أذهب الله همه وأبدله فرحًا (رواه أحمد)"],
+  ["من الهم والحزن", "استعاذة كان النبي ﷺ يكثر منها: من الهم والعجز وغلبة الدَّين (رواه البخاري)"],
+  ["عافني في بدني", "سؤال الله العافية في البدن والسمع والبصر"],
+  ["علما نافعا", "دعاء النبي ﷺ بعد صلاة الصبح: علم ورزق وعمل مقبول"],
+  ["كما ينبغي لجلال وجهك", "ثناء على الله وتعظيم له"],
+  ["لا يضر مع اسمه", "من قالها ثلاثًا صباحًا ومساءً لم يضره شيء (رواه أبو داود والترمذي)"],
+  ["التي لا يجاوزهن", "استعاذة تحفظ من شر ما خلق الله ومن كيد الشياطين"],
+  ["بكلمات الله التامات", "استعاذة تحفظ بإذن الله من أذى الهوام والشرور (رواه مسلم)"],
+  ["رضيت بالله ربا", "من قالها رضي بالله ربًّا، وورد أن حقًّا على الله أن يرضيه (رواه أحمد وأبو داود)"],
+  ["من الفقر والقله", "استعاذة من الفقر والذل ومن الظلم"],
+  ["ان اشرك بك", "دعاء يحفظ من الشرك الخفي"],
+  ["انت خلقتني وانت تهديني", "إقرار بأن الخلق والهداية والرزق بيد الله"],
+  ["برحمتك استغيث", "استغاثة بالله لإصلاح الشأن كله"],
+  ["ياودود", "دعاء وتوسل إلى الله بأسمائه"], ["يا ودود", "دعاء وتوسل إلى الله بأسمائه"],
+  ["الاحد الصمد", "فيه اسم الله الأعظم الذي إذا سُئل به أعطى (رواه أبو داود والترمذي)"],
+  ["الا حد الصمد", "فيه اسم الله الأعظم الذي إذا سُئل به أعطى (رواه أبو داود والترمذي)"],
+  ["سبحان الله وبحمده", "من قالها مائة مرة في يوم حُطَّت خطاياه وإن كانت مثل زبد البحر (متفق عليه)"],
+  ["سبحان الله و بحمده", "من قالها مائة مرة في يوم حُطَّت خطاياه وإن كانت مثل زبد البحر (متفق عليه)"],
+  // ── النوم
+  ["باسمك ربي وضعت جنبي", "استيداع النفس عند الله وطلب حفظها أثناء النوم"],
+  ["انت توفاها", "طلب العافية وحفظ النفس عند النوم"],
+  ["رب النبي محمد", "طلب المغفرة وذهاب الغيظ والنجاة من الفتن"],
+  ["باسمك اللهم اموت واحيا", "كان النبي ﷺ يقوله إذا أراد النوم (رواه البخاري)"],
+  ["تقال بعد صلاه المغرب", "استعاذة بالله من عذابه يوم القيامة"],
+  ["قني عذابك", "كان النبي ﷺ يدعو به عند نومه (رواه أبو داود)"],
+  ["اسلمت نفسي اليك", "من قاله عند نومه ثم مات من ليلته مات على الفطرة (متفق عليه)"],
+  ["اطعمنا وسقانا", "شكر لله على الطعام والمأوى (رواه مسلم)"],
+  ["رب السماوات السبع", "التحصن بالله من شر كل ذي شر"],
+  ["اعني علي ذكرك", "وصية النبي ﷺ لمعاذ ألا يدعها دبر كل صلاة (رواه أبو داود)"],
+  // ── المسجد والمنزل
+  ["اجعل في قلبي نورا", "دعاء النبي ﷺ بالنور عند الخروج للصلاة (متفق عليه)"],
+  ["اعوذ بالله العظيم وبوجهه", "من قالها عند دخول المسجد حُفظ من الشيطان سائر اليوم (رواه أبو داود)"],
+  ["ابواب رحمتك", "سؤال الله الرحمة عند دخول بيته (رواه مسلم)"],
+  ["اسالك من فضلك", "سؤال الله من فضله عند الخروج من المسجد (رواه مسلم)"],
+  ["ولجنا", "ذكر الله عند دخول البيت يمنع الشيطان من المبيت فيه"],
+  ["توكلت علي الله ولا حول", "يقال له: هُديت وكُفيت ووُقيت، ويتنحى عنه الشيطان (رواه أبو داود والترمذي)"],
+  ["الخبث والخبائث", "تحصن بالله من الشياطين عند دخول الخلاء (متفق عليه)"],
+  ["غفرانك", "طلب المغفرة عند الخروج من الخلاء"],
+  ["احيانا بعد ما اماتنا", "شكر لله على نعمة الاستيقاظ (رواه البخاري)"],
+  ["من التوابين", "من توضأ وتشهد بعده فُتحت له أبواب الجنة الثمانية (رواه مسلم)"],
+  ["قبل الوضوء", "التسمية بداية مباركة للوضوء"],
+  // ── اللباس والطعام والسفر والمرض والمطر
+  ["عند بدايه اللبس", "البركة بذكر اسم الله، والبدء باليمين سنة"],
+  ["كساني هذا", "من قاله غُفر له ما تقدم من ذنبه (رواه أبو داود)"],
+  ["انت كسوتنيه", "سؤال خير الثوب الجديد والاستعاذة من شره"],
+  ["قبل الاكل", "التسمية تمنع الشيطان من مشاركة الطعام (رواه مسلم)"],
+  ["اطعمني هذا", "من قاله بعد الأكل غُفر له ما تقدم من ذنبه (رواه الترمذي)"],
+  ["حمدا كثيرا طيبا", "حمد جامع كان النبي ﷺ يقوله بعد الطعام (رواه البخاري)"],
+  ["سخر لنا هذا", "دعاء السفر: طلب البر والتقوى وتيسير الطريق (رواه مسلم)"],
+  ["ايبون تائبون", "كان النبي ﷺ يقوله عند رجوعه من السفر (رواه مسلم)"],
+  ["رحمتك ارجو", "دعاء المكروب (رواه أبو داود)"],
+  ["اذهب الباس", "رقية النبي ﷺ للمريض (متفق عليه)"],
+  ["لا باس طهور", "المرض تطهير من الذنوب بإذن الله (رواه البخاري)"],
+  ["ان يشفيك", "من قالها سبعًا عند مريض لم يحضر أجله عافاه الله (رواه أبو داود والترمذي)"],
+  ["صيبا نافعا", "سؤال الله أن يكون المطر نافعًا (رواه البخاري)"],
+  ["مطرنا بفضل الله", "نسبة النعمة إلى الله من الإيمان (متفق عليه)"],
+  ["لا حول ولا قوه الا بالله", "كنز من كنوز الجنة (متفق عليه)"],
+  ["وحده لا شريك له له الملك", "من قالها عشر مرات كان كمن أعتق أربعة أنفس من ولد إسماعيل (متفق عليه)"],
+  ["الحمد لله", "حمد الله وشكره على نعمه"],
+  ["بسم الله", "ذكر اسم الله بركة وحفظ"]
+].map(([k, t]) => [thawabNorm(k), t]);
 function thawabFor(text) {
-  for (const [re, t] of ATHKAR_THAWAB) { if (re.test(text)) return t; }
+  const n = thawabNorm(text);
+  for (const [k, t] of ATHKAR_THAWAB) { if (n.includes(k)) return t; }
   return null;
 }
 
@@ -506,16 +603,16 @@ function AthkarListPlayer({ list, storageKey }) {
     remaining.map(({ item, i }) => {
       const [text, target] = item;
       const count = counts[i] || 0;
-      const thawab = thawabFor(text);
+      const parts = text.split("\n\n· · ·\n\n");
       const pct = Math.min(100, Math.round(count / target * 100));
       return E("div", {
         key: i,
         style: { background: T.card, border: `1px solid ${T.bdr}`, borderRadius: 14, padding: "16px 14px", marginBottom: 12 }
       },
-        E("div", { style: { fontSize: 14.5, lineHeight: 2, color: "var(--text)", whiteSpace: "pre-wrap", textAlign: "center", marginBottom: thawab ? 10 : 14 } }, text),
-        thawab && E("div", {
-          style: { fontSize: 10.5, color: "var(--muted)", background: "var(--line)", borderRadius: 9, padding: "7px 10px", marginBottom: 14, lineHeight: 1.7, textAlign: "center" }
-        }, "✨ ", thawab),
+        parts.map((part, k) => { const thawab = thawabFor(part); return E(React.Fragment, { key: k },
+          k > 0 && E("div", { style: { textAlign: "center", color: "var(--muted)", marginBottom: 10 } }, "· · ·"),
+          E("div", { style: { fontSize: 14.5, lineHeight: 2, color: "var(--text)", whiteSpace: "pre-wrap", textAlign: "center", marginBottom: thawab ? 10 : 14 } }, part),
+          thawab && E("div", { style: { fontSize: 10.5, color: "var(--muted)", background: "var(--line)", borderRadius: 9, padding: "7px 10px", marginBottom: 14, lineHeight: 1.7, textAlign: "center" } }, "✨ ", thawab)); }),
         E("button", {
           onClick: () => bump(i),
           style: {
@@ -1050,6 +1147,33 @@ function AyahPanel({ active, onClose, rec }) {
     tafsirText && E("div", { style: { fontSize: 13, lineHeight: 1.9, color: "var(--text)", maxHeight: 110, overflowY: "auto" } }, tafsirText)
   );
 }
+// بداية كل ربع (٢٤٠ ربع) من خدمة المصحف، ولو مش متاحة بنعتمد على علامة ۞ في النص
+function useQuarterStarts() {
+  const [set, setSet] = useState(null);
+  useEffect(() => {
+    let off = false;
+    cachedJson("https://api.alquran.cloud/v1/meta", { valid: j => !!(j && j.data && j.data.hizbQuarters && j.data.hizbQuarters.references) })
+      .then(d => { const r = d && d.data && d.data.hizbQuarters && d.data.hizbQuarters.references; if (!off && r) setSet(new Set(r.map(x => x.surah + ":" + x.ayah))); })
+      .catch(() => {});
+    return () => { off = true; };
+  }, []);
+  return set;
+}
+const isQuarterStart = (a, i, list, starts) => starts ? starts.has(a.surah.number + ":" + a.numberInSurah) : i > 0 ? a.hizbQuarter !== list[i - 1].hizbQuarter : a.text.includes("۞");
+function quarterLabel(q) {
+  const hizb = Math.ceil(q / 4), r = (q - 1) % 4;
+  if (r) return ["ربع الحزب ", "نصف الحزب ", "ثلاثة أرباع الحزب "][r - 1] + toArabicDigits(hizb);
+  return ((q - 1) % 8 === 0 ? "الجزء " + toArabicDigits((q - 1) / 8 + 1) + " · " : "") + "الحزب " + toArabicDigits(hizb);
+}
+function QuarterMark({ q }) {
+  return E("span", { className: "mushaf-quarter", style: { display: "inline-block", verticalAlign: "middle", margin: "0 6px", padding: "2px 10px", borderRadius: 999, border: "1.5px solid var(--accent)", background: "var(--card2)", color: "var(--accent)", fontFamily: "'Cairo',sans-serif", fontSize: 10.5, fontWeight: 900, lineHeight: 1.9, wordSpacing: 0, whiteSpace: "nowrap" } }, "۞ " + quarterLabel(q));
+}
+function MushafHeader({ ayahs }) {
+  if (!ayahs || !ayahs[0]) return null;
+  return E("div", { style: { display: "flex", justifyContent: "space-between", fontSize: 11, fontWeight: 800, color: "var(--muted)", marginBottom: 8, fontFamily: "'Cairo',sans-serif" } },
+    E("span", null, "الجزء " + toArabicDigits(ayahs[0].juz) + " · الحزب " + toArabicDigits(Math.ceil(ayahs[0].hizbQuarter / 4))),
+    E("span", null, surahBannerName(ayahs[0].surah.name)));
+}
 function MushafReader({ page, setPage, onBack, reciters, recitersErr, selectedReciter, setSelectedReciter, fontSize, setFontSize, onMenu, bookmarks, onBookmark }) {
   // ── وضع القراءة: تقليب (سحب يمين/شمال) أو تمرير متصل (سحب لتحت) — يتحفظ كاختيار المستخدم
   const [readMode, setReadMode] = useState(() => ld("quran_read_mode", "swipe"));
@@ -1079,6 +1203,7 @@ function MushafReader({ page, setPage, onBack, reciters, recitersErr, selectedRe
   const [data, setData] = useState(null);
   const [err, setErr] = useState("");
   const [activeAyah, setActiveAyah] = useState(null);
+  const starts = useQuarterStarts();
   useEffect(() => {
     if (readMode === "scroll") { svLocal("quran_last_page", page); return; } // وضع التمرير المتصل بيجيب صفحاته بنفسه
     let cancelled = false;
@@ -1122,7 +1247,7 @@ function MushafReader({ page, setPage, onBack, reciters, recitersErr, selectedRe
       E("span", { className: "mushaf-corner tl" }), E("span", { className: "mushaf-corner tr" }),
       E("span", { className: "mushaf-corner bl" }), E("span", { className: "mushaf-corner br" }),
       E("div", { style: { fontSize: fontSize, lineHeight: 2.5, textAlign: "center", color: "var(--text)", fontFamily: "'Amiri Quran', 'Cairo', serif", wordSpacing: 2 } },
-        data.ayahs.map(a => {
+        data.ayahs.map((a, ai) => {
           const showBanner = a.numberInSurah === 1 && a.surah.number !== lastSurah;
           if (a.numberInSurah === 1) lastSurah = a.surah.number;
           let text = a.text;
@@ -1132,6 +1257,7 @@ function MushafReader({ page, setPage, onBack, reciters, recitersErr, selectedRe
           return E(React.Fragment, { key: a.number },
             showBanner && E("div", { className: "mushaf-surah-banner" }, surahBannerName(a.surah.name)),
             showBanner && a.surah.number !== 1 && a.surah.number !== 9 && E("div", { style: { fontFamily: "'Amiri Quran',serif", fontSize: fontSize * 0.85, color: "#f5d98a", margin: "0 0 10px" } }, "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ"),
+            isQuarterStart(a, ai, data.ayahs, starts) && E(QuarterMark, { q: a.hizbQuarter }),
             E("span", {
               onClick: () => setActiveAyah({ surah: a.surah.number, numberInSurah: a.numberInSurah }),
               style: { cursor: "pointer", background: activeAyah && activeAyah.surah === a.surah.number && activeAyah.numberInSurah === a.numberInSurah ? al("var(--accent)", 20) : "transparent", borderRadius: 4 }
@@ -1156,6 +1282,7 @@ function MushafReader({ page, setPage, onBack, reciters, recitersErr, selectedRe
 
 // ── وضع التمرير المتصل: بيحمّل صفحة بعد صفحة وانت نازل، من غير أزرار
 function ContinuousMushafBlock({ pageNum, fontSize, activeAyah, onPick }) {
+  const starts = useQuarterStarts();
   const [data, setData] = useState(null);
   const [err, setErr] = useState(false);
   const [retryTick, setRetryTick] = useState(0);
@@ -1192,8 +1319,9 @@ function ContinuousMushafBlock({ pageNum, fontSize, activeAyah, onPick }) {
   return E("div", { className: "mushaf-frame", style: { marginBottom: 20 } },
     E("span", { className: "mushaf-corner tl" }), E("span", { className: "mushaf-corner tr" }),
     E("span", { className: "mushaf-corner bl" }), E("span", { className: "mushaf-corner br" }),
+    E(MushafHeader, { ayahs: data.ayahs }),
     E("div", { style: { fontSize: fontSize, lineHeight: 2.5, textAlign: "center", color: "var(--text)", fontFamily: "'Amiri Quran', 'Cairo', serif", wordSpacing: 2 } },
-      data.ayahs.map(a => {
+      data.ayahs.map((a, ai) => {
         const showBanner = a.numberInSurah === 1 && a.surah.number !== lastSurah;
         if (a.numberInSurah === 1) lastSurah = a.surah.number;
         let text = a.text;
@@ -1203,6 +1331,7 @@ function ContinuousMushafBlock({ pageNum, fontSize, activeAyah, onPick }) {
         return E(React.Fragment, { key: a.number },
           showBanner && E("div", { className: "mushaf-surah-banner" }, surahBannerName(a.surah.name)),
           showBanner && a.surah.number !== 1 && a.surah.number !== 9 && E("div", { style: { fontFamily: "'Amiri Quran',serif", fontSize: fontSize * 0.85, color: "#f5d98a", margin: "0 0 10px" } }, "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ"),
+          isQuarterStart(a, ai, data.ayahs, starts) && E(QuarterMark, { q: a.hizbQuarter }),
           E("span", {
             onClick: () => onPick && onPick({ surah: a.surah.number, numberInSurah: a.numberInSurah }),
             style: { cursor: "pointer", background: activeAyah && activeAyah.surah === a.surah.number && activeAyah.numberInSurah === a.numberInSurah ? al("var(--accent)", 20) : "transparent", borderRadius: 4 }
