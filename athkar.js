@@ -1174,6 +1174,125 @@ function MushafHeader({ ayahs }) {
     E("span", null, "الجزء " + toArabicDigits(ayahs[0].juz) + " · الحزب " + toArabicDigits(Math.ceil(ayahs[0].hizbQuarter / 4))),
     E("span", null, surahBannerName(ayahs[0].surah.name)));
 }
+// ── صفحة بشكل مصحف المدينة: نفس السطور بخط مجمع الملك فهد (QCF4) من مكتبة quran-qcf4
+// ولو الخط أو بيانات الصفحة مش متاحين (من غير نت) بيرجع للعرض النصي (children)
+const QCF_BASES = ["https://cdn.jsdelivr.net/npm/quran-qcf4@1.1.0/", "https://cdn.jsdelivr.net/gh/MohamadHajjRabee/quran-qcf4@main/", "https://raw.githubusercontent.com/MohamadHajjRabee/quran-qcf4/main/"];
+async function qcfPage(n) {
+  const valid = j => !!(j && Array.isArray(j.lines) && j.lines.length);
+  for (const base of QCF_BASES) {
+    try { const j = await cachedJson(base + "pages/" + String(n).padStart(3, "0") + ".json", { valid }); if (valid(j)) return j; } catch (e) {}
+  }
+  throw new Error("no page");
+}
+const qcfFonts = {};
+function qcfFont(name) {
+  if (!qcfFonts[name]) qcfFonts[name] = (async () => {
+    const file = "fonts-woff2/" + name + (name === "QCF4_QBSML" ? "" : "_W") + ".woff2";
+    let cache = null;
+    try { cache = await caches.open(OFFLINE_CACHE); } catch (e) {}
+    for (const base of QCF_BASES) {
+      try {
+        let res = cache && await cache.match(base + file);
+        if (!res) {
+          res = await fetch(base + file);
+          if (!res.ok) continue;
+          if (cache) { try { await cache.put(base + file, res.clone()); } catch (e) {} }
+        }
+        const face = new FontFace(name, await res.arrayBuffer());
+        await face.load();
+        document.fonts.add(face);
+        return;
+      } catch (e) {}
+    }
+    throw new Error("no font");
+  })().catch(e => { delete qcfFonts[name]; throw e; });
+  return qcfFonts[name];
+}
+const JUZ_NAMES = ["الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس", "السابع", "الثامن", "التاسع", "العاشر", "الحادي عشر", "الثاني عشر", "الثالث عشر", "الرابع عشر", "الخامس عشر", "السادس عشر", "السابع عشر", "الثامن عشر", "التاسع عشر", "العشرون", "الحادي والعشرون", "الثاني والعشرون", "الثالث والعشرون", "الرابع والعشرون", "الخامس والعشرون", "السادس والعشرون", "السابع والعشرون", "الثامن والعشرون", "التاسع والعشرون", "الثلاثون"];
+// برواز أخضر بورد بينك (رسم خاص بالتطبيق)
+const MEDINA_TILE = "url(\"data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20'><rect width='20' height='20' fill='#c5e3b8'/><path d='M10 0L20 10L10 20L0 10Z' fill='#3f8a47'/><path d='M0 0Q8 4 10 10Q4 8 0 0M20 0Q12 4 10 10Q16 8 20 0M0 20Q4 12 10 10Q8 16 0 20M20 20Q16 12 10 10Q12 16 20 20' fill='#fff'/><g fill='#e895c4'><circle cx='10' cy='6.8' r='2.5'/><circle cx='10' cy='13.2' r='2.5'/><circle cx='6.8' cy='10' r='2.5'/><circle cx='13.2' cy='10' r='2.5'/></g><circle cx='10' cy='10' r='1.6' fill='#2f6b37'/></svg>") + "\")";
+function MedinaPage({ pageNum, ayahs, activeAyah, onPick, onTouchStart, onTouchEnd, children }) {
+  const starts = useQuarterStarts();
+  const [page, setPageData] = useState(null);
+  const [failed, setFailed] = useState(false);
+  const [fit, setFit] = useState(null);
+  const [width, setWidth] = useState(() => window.innerWidth);
+  const boxRef = React.useRef(null);
+  const rootRef = React.useRef(null);
+  useEffect(() => {
+    let off = false;
+    setPageData(null); setFailed(false); setFit(null);
+    qcfPage(pageNum).then(async j => {
+      const names = [];
+      j.lines.forEach(l => l.words.forEach(w => { const f = w.font || j.font; if (w.type !== "surah_header" && !names.includes(f)) names.push(f); }));
+      await Promise.all(names.map(qcfFont));
+      if (!off) setPageData({ ...j, num: pageNum });
+    }).catch(() => { if (!off) setFailed(true); });
+    return () => { off = true; };
+  }, [pageNum]);
+  const ready = page && page.num === pageNum;
+  useEffect(() => {
+    const on = () => setWidth(window.innerWidth);
+    window.addEventListener("resize", on);
+    return () => window.removeEventListener("resize", on);
+  }, []);
+  // ── حجم الخط على قد أعرض سطر، وكل سطر كامل بيتفرد على عرض البرواز
+  React.useLayoutEffect(() => {
+    const box = boxRef.current;
+    if (!ready || !box || !box.clientWidth) return;
+    const rows = Array.from(box.querySelectorAll("[data-mline]"));
+    const widths = rows.map(r => { const el = r.firstChild, old = [el.style.width, el.style.fontSize]; el.style.width = "max-content"; el.style.fontSize = "20px"; const w = el.getBoundingClientRect().width; el.style.width = old[0]; el.style.fontSize = old[1]; return w; });
+    const max = Math.max(0, ...widths);
+    if (!max) return;
+    const full = {};
+    rows.forEach((r, i) => { full[r.dataset.mline] = widths[i] >= max * 0.9; });
+    setFit({ size: Math.floor(2000 * (box.clientWidth - 2) / max) / 100, full });
+  }, [ready, pageNum, width]);
+  // أماكن علامات الأرباع بعد ما الأسطر تاخد ارتفاعها
+  const [tops, setTops] = useState({});
+  React.useLayoutEffect(() => {
+    if (!fit || !boxRef.current || !rootRef.current) return;
+    const base = rootRef.current.getBoundingClientRect().top, map = {};
+    boxRef.current.querySelectorAll("[data-mline]").forEach(r => { map[r.dataset.mline] = r.getBoundingClientRect().top - base; });
+    setTops(map);
+  }, [fit]);
+  if (failed || !ready || !ayahs || !ayahs[0]) return children;
+  const marks = [];
+  ayahs.forEach((a, i) => {
+    if (!isQuarterStart(a, i, ayahs, starts)) return;
+    const key = a.surah.number + ":" + a.numberInSurah;
+    const line = page.lines.findIndex(l => l.words.some(w => w.verse_key === key));
+    if (line >= 0) marks.push({ line, q: a.hizbQuarter });
+  });
+  const headText = { display: "flex", justifyContent: "space-between", fontFamily: "'Amiri Quran','Amiri',serif", fontSize: 13, color: "#111", marginBottom: 4, marginLeft: 30 };
+  return E("div", { ref: rootRef, onTouchStart, onTouchEnd, style: { position: "relative", background: "#fff", color: "#111", borderRadius: 8, padding: "8px 4px", margin: "0 -8px 20px", direction: "rtl" } },
+    E("div", { style: headText },
+      E("span", null, "الجزء " + JUZ_NAMES[ayahs[0].juz - 1]),
+      E("span", null, surahBannerName(ayahs[0].surah.name))),
+    E("div", { style: { marginLeft: 30, padding: 9, background: MEDINA_TILE, border: "2px solid #3f8a47", borderRadius: 6 } },
+      E("div", { style: { background: "#fff", border: "2px solid #1d3b22", padding: "6px 5px" } },
+        E("div", { ref: boxRef, style: { visibility: fit ? "visible" : "hidden", overflow: "hidden", minHeight: 300 } },
+          page.lines.map((l, li) => {
+            const head = l.words.find(w => w.type === "surah_header");
+            if (head) return E("div", { key: li, style: { background: MEDINA_TILE, padding: 4, margin: "4px 0", border: "1px solid #3f8a47" } },
+              E("div", { style: { background: "#fff", textAlign: "center", fontFamily: "'Amiri Quran','Amiri',serif", fontSize: 15, lineHeight: 2 } }, head.text));
+            return E("div", { key: li, "data-mline": li, style: { display: "flex", justifyContent: "center", lineHeight: 1.9 } },
+              E("div", { style: { display: "flex", direction: "rtl", whiteSpace: "nowrap", fontSize: fit ? fit.size : 20, flexShrink: 0, width: fit && fit.full[li] ? "100%" : "auto", justifyContent: "space-between" } },
+                l.words.map((w, wi) => {
+                  const [s, n] = w.verse_key ? w.verse_key.split(":").map(Number) : [0, 0];
+                  const on = s && activeAyah && activeAyah.surah === s && activeAyah.numberInSurah === n;
+                  return E("span", { key: wi, onClick: s ? () => onPick && onPick({ surah: s, numberInSurah: n }) : undefined,
+                    style: { fontFamily: "'" + (w.font || page.font) + "'", direction: "rtl", unicodeBidi: "bidi-override", cursor: s ? "pointer" : "default", background: on ? "#cfe8c4" : "transparent" } },
+                    w.char || String.fromCodePoint(w.code));
+                })));
+          })))),
+    // علامة الربع / الحزب / الجزء على الجنب
+    fit && marks.map(m => E("div", { key: m.q, style: { position: "absolute", left: 2, top: Math.max(26, (tops[m.line] || 30) - 8), width: 30, minHeight: 56, display: "flex", alignItems: "center", justifyContent: "center", padding: 3, boxSizing: "border-box", background: MEDINA_TILE, borderRadius: "50% 50% 50% 50% / 30% 30% 30% 30%", border: "1.5px solid #3f8a47" } },
+      E("span", { style: { background: "#d6ecca", borderRadius: 6, width: "100%", textAlign: "center", whiteSpace: "pre-line", fontFamily: "'Amiri',serif", fontWeight: 700, fontSize: 7.5, lineHeight: 1.5, color: "#111", padding: "3px 0" } },
+        quarterLabel(m.q).replace(" · ", "\n").replace(" الحزب", "\nالحزب").replace("ثلاثة أرباع", "ثلاثة\nأرباع")))),
+    E("div", { style: { textAlign: "center", marginTop: 6, marginLeft: 30, fontFamily: "'Amiri',serif", fontSize: 15, fontWeight: 700 } }, toArabicDigits(pageNum)));
+}
+
 function MushafReader({ page, setPage, onBack, reciters, recitersErr, selectedReciter, setSelectedReciter, fontSize, setFontSize, onMenu, bookmarks, onBookmark }) {
   // ── وضع القراءة: تقليب (سحب يمين/شمال) أو تمرير متصل (سحب لتحت) — يتحفظ كاختيار المستخدم
   const [readMode, setReadMode] = useState(() => ld("quran_read_mode", "swipe"));
@@ -1243,7 +1362,8 @@ function MushafReader({ page, setPage, onBack, reciters, recitersErr, selectedRe
     ),
     err && E("div", { style: { textAlign: "center", color: T.red, fontSize: 12, padding: 20 } }, err),
     !data && !err && E("div", { style: { textAlign: "center", color: "var(--muted)", fontSize: 12, padding: 30 } }, "بيحمّل الصفحة..."),
-    data && E("div", { className: "mushaf-frame", onTouchStart, onTouchEnd },
+    data && E(MedinaPage, { pageNum: page, ayahs: data.ayahs, activeAyah, onPick: setActiveAyah, onTouchStart, onTouchEnd },
+    E("div", { className: "mushaf-frame", onTouchStart, onTouchEnd },
       E("span", { className: "mushaf-corner tl" }), E("span", { className: "mushaf-corner tr" }),
       E("span", { className: "mushaf-corner bl" }), E("span", { className: "mushaf-corner br" }),
       E("div", { style: { fontSize: fontSize, lineHeight: 2.5, textAlign: "center", color: "var(--text)", fontFamily: "'Amiri Quran', 'Cairo', serif", wordSpacing: 2 } },
@@ -1270,7 +1390,7 @@ function MushafReader({ page, setPage, onBack, reciters, recitersErr, selectedRe
         E("span", { style: { fontWeight: 900, color: T.orange } }, "صفحة " + toArabicDigits(page)),
         E("span", null, data.ayahs[0] ? "الحزب " + toArabicDigits(Math.ceil(data.ayahs[0].hizbQuarter / 4)) : "")
       )
-    ),
+    )),
     data && E("div", { style: { display: "flex", justifyContent: "space-between", gap: 8, marginTop: 14, alignItems: "center" } },
       E("button", { onClick: () => goto(page + 1), disabled: page >= 604, style: navBtnStyle() }, "الصفحة التالية ›"),
       E("input", { type: "number", value: page, onChange: e => { const n = parseInt(e.target.value, 10); if (n) goto(n); }, style: { ...S.inp, width: 66, textAlign: "center", marginBottom: 0 } }),
@@ -1316,7 +1436,8 @@ function ContinuousMushafBlock({ pageNum, fontSize, activeAyah, onPick }) {
   }
   let lastSurah = null;
   if (!data) return E("div", { style: { textAlign: "center", color: "var(--muted)", fontSize: 12, padding: 24 } }, "بيحمّل صفحة " + toArabicDigits(pageNum) + "...");
-  return E("div", { className: "mushaf-frame", style: { marginBottom: 20 } },
+  return E(MedinaPage, { pageNum, ayahs: data.ayahs, activeAyah, onPick },
+  E("div", { className: "mushaf-frame", style: { marginBottom: 20 } },
     E("span", { className: "mushaf-corner tl" }), E("span", { className: "mushaf-corner tr" }),
     E("span", { className: "mushaf-corner bl" }), E("span", { className: "mushaf-corner br" }),
     E(MushafHeader, { ayahs: data.ayahs }),
@@ -1341,7 +1462,7 @@ function ContinuousMushafBlock({ pageNum, fontSize, activeAyah, onPick }) {
     ),
     E("div", { style: { textAlign: "center", marginTop: 10, fontSize: 10, fontWeight: 900, color: T.orange } }, "صفحة " + toArabicDigits(pageNum)),
     E("div", { style: { height: 3, borderRadius: 3, margin: "14px 6px 4px", background: "linear-gradient(90deg,transparent,#f5d98a,transparent)" } })
-  );
+  ));
 }
 
 function ContinuousMushaf({ startPage, setPage, onBack, onMenu, fontSize, setFontSize, isBookmarked, onBookmark, readMode, setReadMode, rec }) {
