@@ -1214,7 +1214,8 @@ const MEDINA_TILE = "url(\"data:image/svg+xml," + encodeURIComponent("<svg xmlns
 // عنوان السورة: اسم السورة بس لكل الـ١١٤ (البسملة ليها سطرها لوحدها تحته)
 const QCF_SURAH_NAMES = "الفاتحة|البقرة|آل عمران|النساء|المائدة|الأنعام|الأعراف|الأنفال|التوبة|يونس|هود|يوسف|الرعد|إبراهيم|الحجر|النحل|الإسراء|الكهف|مريم|طه|الأنبياء|الحج|المؤمنون|النور|الفرقان|الشعراء|النمل|القصص|العنكبوت|الروم|لقمان|السجدة|الأحزاب|سبأ|فاطر|يس|الصافات|ص|الزمر|غافر|فصلت|الشورى|الزخرف|الدخان|الجاثية|الأحقاف|محمد|الفتح|الحجرات|ق|الذاريات|الطور|النجم|القمر|الرحمن|الواقعة|الحديد|المجادلة|الحشر|الممتحنة|الصف|الجمعة|المنافقون|التغابن|الطلاق|التحريم|الملك|القلم|الحاقة|المعارج|نوح|الجن|المزمل|المدثر|القيامة|الإنسان|المرسلات|النبأ|النازعات|عبس|التكوير|الانفطار|المطففين|الانشقاق|البروج|الطارق|الأعلى|الغاشية|الفجر|البلد|الشمس|الليل|الضحى|الشرح|التين|العلق|القدر|البينة|الزلزلة|العاديات|القارعة|التكاثر|العصر|الهمزة|الفيل|قريش|الماعون|الكوثر|الكافرون|النصر|المسد|الإخلاص|الفلق|الناس".split("|");
 const qcfHeadName = head => "سورة " + (QCF_SURAH_NAMES[head.sura - 1] || "");
-function MedinaPage({ pageNum, ayahs, activeAyah, onPick, onTouchStart, onTouchEnd, children }) {
+function MedinaPage({ pageNum, fontSize, ayahs, activeAyah, onPick, onTouchStart, onTouchEnd, children }) {
+  const zoom = (fontSize || 20) / 20;
   const starts = useQuarterStarts();
   const [page, setPageData] = useState(null);
   const [failed, setFailed] = useState(false);
@@ -1235,14 +1236,14 @@ function MedinaPage({ pageNum, ayahs, activeAyah, onPick, onTouchStart, onTouchE
   }, [pageNum]);
   const ready = page && page.num === pageNum;
   useEffect(() => {
-    const on = () => setWidth(window.innerWidth);
+    const on = () => { setFit(null); setWidth(window.innerWidth); };
     window.addEventListener("resize", on);
     return () => window.removeEventListener("resize", on);
   }, []);
   // ── حجم الخط على قد أعرض سطر، وكل سطر كامل بيتفرد على عرض البرواز
   React.useLayoutEffect(() => {
     const box = boxRef.current;
-    if (!ready || !box || !box.clientWidth) return;
+    if (fit || !ready || !box || !box.clientWidth) return;
     const rows = Array.from(box.querySelectorAll("[data-mline]"));
     const widths = rows.map(r => { const el = r.firstChild, old = [el.style.width, el.style.fontSize]; el.style.width = "max-content"; el.style.fontSize = "20px"; const w = el.getBoundingClientRect().width; el.style.width = old[0]; el.style.fontSize = old[1]; return w; });
     const max = Math.max(0, ...widths);
@@ -1250,50 +1251,60 @@ function MedinaPage({ pageNum, ayahs, activeAyah, onPick, onTouchStart, onTouchE
     const full = {};
     rows.forEach((r, i) => { full[r.dataset.mline] = widths[i] >= max * 0.9; });
     setFit({ size: Math.floor(2000 * (box.clientWidth - 2) / max) / 100, full });
-  }, [ready, pageNum, width]);
+  }, [ready, pageNum, width, !fit]);
   // أماكن علامات الأرباع بعد ما الأسطر تاخد ارتفاعها
   const [tops, setTops] = useState({});
   React.useLayoutEffect(() => {
     if (!fit || !boxRef.current || !rootRef.current) return;
     const base = rootRef.current.getBoundingClientRect().top, map = {};
-    boxRef.current.querySelectorAll("[data-mline]").forEach(r => { map[r.dataset.mline] = r.getBoundingClientRect().top - base; });
+    boxRef.current.querySelectorAll("[data-mkey]").forEach(r => { const k = r.getAttribute("data-mkey"); if (map[k] === undefined) map[k] = r.getBoundingClientRect().top - base; });
     setTops(map);
-  }, [fit]);
+  }, [fit, zoom]);
   if (failed || !ready || !ayahs || !ayahs[0]) return children;
   const marks = [];
   ayahs.forEach((a, i) => {
     if (!isQuarterStart(a, i, ayahs, starts)) return;
     const key = a.surah.number + ":" + a.numberInSurah;
     const line = page.lines.findIndex(l => l.words.some(w => w.verse_key === key));
-    if (line >= 0) marks.push({ line, q: a.hizbQuarter });
+    if (line >= 0) marks.push({ key, q: a.hizbQuarter });
   });
-  const headText = { display: "flex", justifyContent: "space-between", fontFamily: "'Amiri Quran','Amiri',serif", fontSize: 13, color: "var(--accent)", marginBottom: 4, marginLeft: 30 };
-  return E("div", { ref: rootRef, onTouchStart, onTouchEnd, style: { position: "relative", background: "var(--surface)", color: "var(--text)", border: "1px solid var(--line)", borderRadius: 14, padding: "8px 4px", margin: "0 -8px 20px", direction: "rtl" } },
+  const headText = { display: "flex", justifyContent: "space-between", fontFamily: "'Amiri Quran','Amiri',serif", fontSize: 13, color: "var(--accent)", marginBottom: 4, margin: "0 12px 4px" };
+  return E("div", { ref: rootRef, onTouchStart, onTouchEnd, style: { position: "relative", background: "var(--surface)", color: "var(--text)", border: "1px solid var(--line)", borderRadius: 14, padding: "8px 2px", margin: "0 0 20px", direction: "rtl" } },
     E("div", { style: headText },
       E("span", null, "الجزء " + JUZ_NAMES[ayahs[0].juz - 1]),
       E("span", null, surahBannerName(ayahs[0].surah.name))),
-    E("div", { style: { marginLeft: 30, padding: 9, background: MEDINA_TILE, border: "2px solid #1f7a80", borderRadius: 8 } },
+    E("div", { style: { margin: "0 11px", padding: 9, background: MEDINA_TILE, border: "2px solid #1f7a80", borderRadius: 8 } },
       E("div", { style: { background: "var(--surface)", border: "2px solid #d9a441", padding: "6px 5px" } },
         E("div", { ref: boxRef, style: { visibility: fit ? "visible" : "hidden", overflow: "hidden", minHeight: 300 } },
-          page.lines.map((l, li) => {
-            const head = l.words.find(w => w.type === "surah_header");
-            if (head) return E("div", { key: li, style: { background: MEDINA_TILE, padding: 4, margin: "4px 0", border: "1px solid #1f7a80" } },
-              E("div", { style: { background: "var(--card2)", textAlign: "center", fontFamily: "'Amiri Quran','Amiri',serif", fontSize: 15, lineHeight: 2 } }, qcfHeadName(head)));
-            return E("div", { key: li, "data-mline": li, style: { display: "flex", justifyContent: "center", lineHeight: 1.9 } },
-              E("div", { style: { display: "flex", direction: "rtl", whiteSpace: "nowrap", fontSize: fit ? fit.size : 20, flexShrink: 0, width: fit && fit.full[li] ? "100%" : "auto", justifyContent: "space-between" } },
-                l.words.map((w, wi) => {
-                  const [s, n] = w.verse_key ? w.verse_key.split(":").map(Number) : [0, 0];
-                  const on = s && activeAyah && activeAyah.surah === s && activeAyah.numberInSurah === n;
-                  return E("span", { key: wi, onClick: s ? () => onPick && onPick({ surah: s, numberInSurah: n }) : undefined,
-                    style: { fontFamily: "'" + (w.font || page.font) + "'", direction: "rtl", unicodeBidi: "bidi-override", cursor: s ? "pointer" : "default", background: on ? "rgba(217,164,65,.3)" : "transparent" } },
-                    w.char || String.fromCodePoint(w.code));
-                })));
-          })))),
+          (() => {
+            const word = (w, wi) => {
+              const [s, n] = w.verse_key ? w.verse_key.split(":").map(Number) : [0, 0];
+              const on = s && activeAyah && activeAyah.surah === s && activeAyah.numberInSurah === n;
+              return E("span", { key: wi, "data-mkey": w.verse_key, onClick: s ? () => onPick && onPick({ surah: s, numberInSurah: n }) : undefined,
+                style: { fontFamily: "'" + (w.font || page.font) + "'", direction: "rtl", unicodeBidi: "bidi-override", cursor: s ? "pointer" : "default", background: on ? "rgba(217,164,65,.3)" : "transparent" } },
+                w.char || String.fromCodePoint(w.code));
+            };
+            const out = [], big = fit && zoom > 1;
+            let flow = [];
+            // عند التكبير الكلام بيلف على عرض الصفحة بدل ما يخرج براها
+            const dump = () => { if (!flow.length) return; out.push(E("div", { key: "f" + out.length, style: { display: "flex", flexWrap: "wrap", direction: "rtl", justifyContent: "center", lineHeight: 1.9, fontSize: fit.size * zoom } }, flow.map(word))); flow = []; };
+            page.lines.forEach((l, li) => {
+              const head = l.words.find(w => w.type === "surah_header");
+              if (head) { dump(); out.push(E("div", { key: li, style: { background: MEDINA_TILE, padding: 4, margin: "4px 0", border: "1px solid #1f7a80" } },
+                E("div", { style: { background: "var(--card2)", textAlign: "center", fontFamily: "'Amiri Quran','Amiri',serif", fontSize: 15 * zoom, lineHeight: 2 } }, qcfHeadName(head)))); return; }
+              if (big && l.words.some(w => w.verse_key)) { flow = flow.concat(l.words); return; }
+              dump();
+              out.push(E("div", { key: li, "data-mline": li, style: { display: "flex", justifyContent: "center", lineHeight: 1.9 } },
+                E("div", { style: { display: "flex", direction: "rtl", whiteSpace: "nowrap", fontSize: fit ? fit.size * Math.min(zoom, 1) : 20, flexShrink: 0, width: fit && zoom === 1 && fit.full[li] ? "100%" : "auto", justifyContent: "space-between" } }, l.words.map(word))));
+            });
+            dump();
+            return out;
+          })()))),
     // علامة الربع / الحزب / الجزء على الجنب
-    fit && marks.map(m => E("div", { key: m.q, style: { position: "absolute", left: 2, top: Math.max(26, (tops[m.line] || 30) - 8), width: 30, minHeight: 56, display: "flex", alignItems: "center", justifyContent: "center", padding: 3, boxSizing: "border-box", background: MEDINA_TILE, borderRadius: "50% 50% 50% 50% / 30% 30% 30% 30%", border: "1.5px solid #1f7a80" } },
+    fit && marks.map(m => E("div", { key: m.q, style: { position: "absolute", left: 1, top: Math.max(26, (tops[m.key] || 30) - 8), width: 26, minHeight: 50, display: "flex", alignItems: "center", justifyContent: "center", padding: 3, boxSizing: "border-box", background: MEDINA_TILE, borderRadius: "50% 50% 50% 50% / 30% 30% 30% 30%", border: "1.5px solid #1f7a80" } },
       E("span", { style: { background: "var(--card2)", borderRadius: 6, width: "100%", textAlign: "center", whiteSpace: "pre-line", fontFamily: "'Amiri',serif", fontWeight: 700, fontSize: 7.5, lineHeight: 1.5, color: "var(--text)", padding: "3px 0" } },
         quarterLabel(m.q).replace(" · ", "\n").replace(" الحزب", "\nالحزب").replace("ثلاثة أرباع", "ثلاثة\nأرباع")))),
-    E("div", { style: { textAlign: "center", marginTop: 6, marginLeft: 30, fontFamily: "'Amiri',serif", fontSize: 15, fontWeight: 700 } }, toArabicDigits(pageNum)));
+    E("div", { style: { textAlign: "center", marginTop: 6, fontFamily: "'Amiri',serif", fontSize: 15, fontWeight: 700 } }, toArabicDigits(pageNum)));
 }
 
 function MushafReader({ page, setPage, onBack, reciters, recitersErr, selectedReciter, setSelectedReciter, fontSize, setFontSize, onMenu, bookmarks, onBookmark }) {
@@ -1365,7 +1376,7 @@ function MushafReader({ page, setPage, onBack, reciters, recitersErr, selectedRe
     ),
     err && E("div", { style: { textAlign: "center", color: T.red, fontSize: 12, padding: 20 } }, err),
     !data && !err && E("div", { style: { textAlign: "center", color: "var(--muted)", fontSize: 12, padding: 30 } }, "بيحمّل الصفحة..."),
-    data && E(MedinaPage, { pageNum: page, ayahs: data.ayahs, activeAyah, onPick: setActiveAyah, onTouchStart, onTouchEnd },
+    data && E(MedinaPage, { pageNum: page, fontSize, ayahs: data.ayahs, activeAyah, onPick: setActiveAyah, onTouchStart, onTouchEnd },
     E("div", { className: "mushaf-frame", onTouchStart, onTouchEnd },
       E("span", { className: "mushaf-corner tl" }), E("span", { className: "mushaf-corner tr" }),
       E("span", { className: "mushaf-corner bl" }), E("span", { className: "mushaf-corner br" }),
@@ -1439,7 +1450,7 @@ function ContinuousMushafBlock({ pageNum, fontSize, activeAyah, onPick }) {
   }
   let lastSurah = null;
   if (!data) return E("div", { style: { textAlign: "center", color: "var(--muted)", fontSize: 12, padding: 24 } }, "بيحمّل صفحة " + toArabicDigits(pageNum) + "...");
-  return E(MedinaPage, { pageNum, ayahs: data.ayahs, activeAyah, onPick },
+  return E(MedinaPage, { pageNum, fontSize, ayahs: data.ayahs, activeAyah, onPick },
   E("div", { className: "mushaf-frame", style: { marginBottom: 20 } },
     E("span", { className: "mushaf-corner tl" }), E("span", { className: "mushaf-corner tr" }),
     E("span", { className: "mushaf-corner bl" }), E("span", { className: "mushaf-corner br" }),
@@ -1859,8 +1870,8 @@ async function nativeSyncRun() {
     await LN.createChannel({ id: "adhan_alarm", name: "الأذان (منبّه)", description: "صوت الأذان وقت الصلاة", importance: 5, sound: "adhan.mp3", visibility: 1, vibration: true });
     await LN.createChannel({ id: "reminders", name: "التذكيرات والأذكار", importance: 4, visibility: 1, vibration: true });
     const pend = await LN.getPending();
-    // إشعارات التمرين والعربية (9100–9399) ليها جدولة لوحدها، ما تتمسحش هنا
-    const mine = ((pend && pend.notifications) || []).filter(n => !(n.id >= 9100 && n.id <= 9399));
+    // إشعارات التمرين والعربية (9100–9499) ليها جدولة لوحدها، ما تتمسحش هنا
+    const mine = ((pend && pend.notifications) || []).filter(n => !(n.id >= 9100 && n.id <= 9499));
     if (mine.length) await LN.cancel({ notifications: mine.map(n => ({ id: n.id })) });
     const now = new Date(); const DAYS = 10;
     const months = []; for (let i = 0; i < 2; i++) { const d = new Date(now.getFullYear(), now.getMonth() + i, 1); months.push([d.getFullYear(), d.getMonth() + 1]); }
