@@ -26,7 +26,7 @@ const h = React.createElement;
 
 function start() {
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
-const APP_VERSION = "v2026.11.30-a";
+const APP_VERSION = "v2026.11.30-b";
 if ("serviceWorker" in navigator && navigator.serviceWorker.controller) { let rl = false; navigator.serviceWorker.addEventListener("controllerchange", () => { if (rl) return; rl = true; location.reload(); }); }
 if ("serviceWorker" in navigator) { const reg = () => navigator.serviceWorker.register("./sw.js").catch(() => {}); if (document.readyState === "complete") reg(); else window.addEventListener("load", reg); }
 
@@ -828,6 +828,7 @@ function ExpensesModule({ docKey, who, ride }) {
   const [toast, toastNode] = useToast();
   const [tab, setTab] = useState("exp");
   const main = docKey === "expenses";
+  useNavTo(main ? "expenses" : "-", () => { setTab("exp"); window.scrollTo(0, 0); });
   const remind = get("expRemind", {});
   const profE = get("profile", {}); const famDoc = get("family", { items: [] });
   const famHasSal = !!profE.familyName && ((famDoc.items) || []).some(i => i.type === "inc");
@@ -895,8 +896,8 @@ function ExpensesModule({ docKey, who, ride }) {
           const ok = await expSchedule(cfg, items.some(i => i.type !== "inc" && i.date === todayStr()));
           if (on) toast(ok ? "التذكير اتفعّل ✓" : window.Capacitor ? "فعّل إذن الإشعارات للتطبيق من إعدادات الموبايل" : "الإشعارات شغالة في تطبيق الأندرويد بس.");
         } }), "🔔 فكّرني أسجّل مصروفي"),
-      !remind.off && h("div", { style: { display: "flex", gap: 8, marginTop: 8 } }, [["am", "☀️", "09:00"], ["pm", "🌙", remind.time || "21:00"]].map(([k, ic, def]) =>
-        h("label", { key: k, style: { flex: 1, display: "flex", alignItems: "center", gap: 5, minWidth: 0 } }, ic,
+      !remind.off && h("div", { style: { display: "flex", flexWrap: "wrap", gap: 8, marginTop: 8 } }, [["am", "☀️", "09:00"], ["mid", "🕒", "15:00"], ["pm", "🌙", remind.time || "21:00"]].map(([k, ic, def]) =>
+        h("label", { key: k, style: { flex: "1 1 120px", display: "flex", alignItems: "center", gap: 5, minWidth: 0 } }, ic,
           h("input", { type: "time", value: remind[k] || def, onChange: e => set("expRemind", { ...remind, [k]: e.target.value || def }), style: { flex: 1, minWidth: 0, padding: "5px 8px", fontSize: 13 } }))))),
     main && h(CarryRow, { set, docKey, m, val: carryVal, auto: carryAuto, cfg: carryMap[m] }),
     main && h(Rule503020, { doc, set, docKey, mItems, inc: inc - (carryVal > 0 ? carryVal : 0), m }),
@@ -1110,6 +1111,15 @@ function cleanNeeds(list) {
 }
 const needsDirty = list => { const c = cleanNeeds(list); return c.length !== (list || []).length || c.some((x, i) => x.id !== list[i].id); };
 
+// لما إشعار يفتح قسم، القسم بيروح للتاب المطلوب
+function useNavTo(mod, apply) {
+  useEffect(() => {
+    const run = () => { const n = window.__navTo; if (n && n.mod === mod) { window.__navTo = null; apply(n.sub); } };
+    run(); window.addEventListener("allinone:nav", run);
+    return () => window.removeEventListener("allinone:nav", run);
+  }, []);
+}
+
 // العربية: سجل صيانة + عداد ومواعيد بالكيلومتر + احتياجات + النقل الذكي + تقرير
 // ══════════════════════════════════════════════════════════════
 const CAR_CATS = [["oil", "زيت وفلاتر", "🛢️", "#d99a1d"], ["brakes", "فرامل", "⚙️", "#d6453d"], ["engine", "موتور وميكانيكا", "🔩", "#7c5cd6"], ["elec", "كهرباء", "⚡", "#2f7fd1"], ["tires", "كاوتش وعجل", "🔘", "#7b8794"], ["suspension", "تعليق وميزان", "🔧", "#23966a"], ["other", "تاني", "🔨", "#6b7280"]];
@@ -1245,6 +1255,7 @@ function CarModule({ prof }) {
   const [newNeed, setNewNeed] = useState("");
   const [aiBusy, setAiBusy] = useState(false);
   const [toast, toastNode] = useToast();
+  useNavTo("car", sub => { setView("list"); setTimeout(() => { const el = sub === "svc" && document.getElementById("car-svc"); if (el) el.scrollIntoView({ block: "start" }); else window.scrollTo(0, 0); }, 400); });
   const all = useMemo(() => entries.slice().sort((a, b) => b.date.localeCompare(a.date)), [entries]);
   const curOdo = Math.max(0, ...Object.values(odo).map(Number).filter(v => v > 0));
   const thisM = monthOf(todayStr());
@@ -1303,7 +1314,7 @@ function CarModule({ prof }) {
         h("input", { type: "number", inputMode: "numeric", placeholder: needsOdo ? "اكتب عداد الشهر ده..." : "تحديث العداد", value: odoIn, onChange: e => setOdoIn(e.target.value) }),
         h("button", { className: "btn btn-primary", style: { padding: "0 20px" }, onClick: saveOdo }, "حفظ"))]),
     h("button", { className: "btn btn-ghost", style: { width: "100%", fontSize: 13, padding: 10, marginBottom: 10 }, onClick: async () => { const ok = await svcSchedule({ ...doc, notif: true }); upd(d => ({ ...d, notif: ok })); toast(ok ? "الإشعارات اتفعّلت ✓" : window.Capacitor ? "فعّل إذن الإشعارات للتطبيق من إعدادات الموبايل" : "الإشعارات شغالة في تطبيق الأندرويد بس."); } }, doc.notif ? "🔔 الإشعارات شغالة" : "🔔 فعّل الإشعارات"),
-    h(CarService, { doc, upd, curOdo, toast, dueItems: svcDueItems(all) }),
+    h("div", { id: "car-svc", style: { scrollMarginTop: 80 } }, h(CarService, { doc, upd, curOdo, toast, dueItems: svcDueItems(all) })),
     lbl("🔔 المواعيد الجاية"),
     dueList.length === 0 ? box(h("div", { style: { fontSize: 12, color: "var(--muted)", lineHeight: 1.9 } }, "مفيش أي بند محدد له ميعاد جاي. لما تضيف صيانة، املا خانة «🎯 الميعاد الجاي عند (كم)» وهيظهر هنا تنبيه أوتوماتيك.")) :
       box(dueList.map((it, i) => {
@@ -2063,7 +2074,7 @@ function Shell({ user }) {
   const expR = get("expRemind", {});
   const spentToday = ((get("expenses", {}).items) || []).some(i => i.type !== "inc" && i.date === todayStr()) || ((get("family", {}).items) || []).some(i => i.link && i.date === todayStr());
   const expOn = !expR.off && (!prof.modules || prof.modules.includes("expenses"));
-  useEffect(() => { expSchedule({ ...expR, off: !expOn }, spentToday); }, [expOn, expR.am, expR.pm, spentToday, todayStr()]);
+  useEffect(() => { expSchedule({ ...expR, off: !expOn }, spentToday); }, [expOn, expR.am, expR.mid, expR.pm, spentToday, todayStr()]);
   const [mode, setModeS] = useState(themeMode());
   const [, setTick] = useState(0);
   const setTheme = t => { lsSet("allinone:themeMode", t); lsSet("allinone:themeOv", null); setModeS(t); };
@@ -2123,17 +2134,32 @@ function Shell({ user }) {
       if (!g || g === "none") return;
       if (g === "adhan") { const MA = window.AllInOneAthkar; if (MA && MA.playAdhan) MA.playAdhan().then(ok => setAdhanTap(ok ? "playing" : "tap")); return; }
       if (g === "quran" || g === "athkar" || g === "tasbih" || g.indexOf("athkar_") === 0) { window.__pendingGo = g; go("athkar"); window.dispatchEvent(new Event("rafiqi-go")); }
-      else if (g === "tahwish" || g === "finance_add") go("expenses");
-      else if (g === "car" || g === "goals" || g === "meals") go(g);
-      else goHome();
+      else {
+        const [mod, sub] = String(g === "walk" ? "fit:walk" : g === "tahwish" || g === "finance_add" ? "expenses" : g).split(":");
+        if (!["car", "fit", "expenses", "goals", "meals"].includes(mod)) return goHome();
+        window.__navTo = { mod, sub: sub || (mod === "expenses" ? "exp" : "") };
+        if (window.__shellScreen !== mod) go(mod);
+        window.dispatchEvent(new Event("allinone:nav"));
+      }
     };
     const onMsg = e => { if (e.data && e.data.type === "go") applyGo(e.data.go); };
-    const onNat = e => applyGo(e.detail);
+    const onNat = e => { window.__nativeGo = null; applyGo(e.detail); };
     window.addEventListener("allinone:go", onNat);
     if (window.__nativeGo) { const g0 = window.__nativeGo; window.__nativeGo = null; setTimeout(() => applyGo(g0), 600); }
     if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", onMsg);
     try { const u = new URL(location.href); const g = u.searchParams.get("go"); if (g) { u.searchParams.delete("go"); history.replaceState(history.state, "", u.pathname + u.search + u.hash); setTimeout(() => applyGo(g), 400); } } catch (e) {}
     return () => { window.removeEventListener("allinone:go", onNat); if ("serviceWorker" in navigator) navigator.serviceWorker.removeEventListener("message", onMsg); };
+  }, [prof.onboarded]);
+  useEffect(() => {
+    const C = window.Capacitor; if (!(C && C.isNativePlatform && C.isNativePlatform())) return;
+    const open = g => { if (!g) return; window.__nativeGo = g; window.dispatchEvent(new CustomEvent("allinone:go", { detail: g })); };
+    const LN = C.Plugins && C.Plugins.LocalNotifications;
+    let hd; if (LN && LN.addListener) Promise.resolve(LN.addListener("localNotificationActionPerformed", ev => open(notifGo(ev && ev.notification)))).then(x => { hd = x; });
+    // إشعار عداد الخطوات الثابت (من خدمة الأندرويد)
+    const readNav = () => { const P = nativePrefs(); if (P && document.visibilityState === "visible") P.get({ key: "nav_go" }).then(r => { if (r && r.value) { P.remove({ key: "nav_go" }); open(String(r.value).split("|")[0]); } }).catch(() => {}); };
+    const later = () => { readNav(); setTimeout(readNav, 700); };
+    later(); document.addEventListener("visibilitychange", later);
+    return () => { document.removeEventListener("visibilitychange", later); try { hd && hd.remove && hd.remove(); } catch (e) {} };
   }, [prof.onboarded]);
   if (!prof.onboarded) return h(Onboarding, { defaultName: (user.user_metadata && user.user_metadata.name) || "", email: user.email, onLogout: async () => { await flush(); await sb.auth.signOut(); }, onDone: p => setProf(p) });
   const mods = (prof.modules || []).filter(id => id !== "daily" && id !== "fit").concat(prof.hideFit ? [] : ["fit"]).concat(prof.hideDaily ? [] : ["daily"]).filter(id => modsFor(prof).some(m => m.id === id));
@@ -2435,6 +2461,7 @@ function stepStop() {
 const nativePrefs = () => { const C = window.Capacitor; return C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.Preferences || null; };
 function StepsTab({ kg, height }) {
   const [nat, setNat] = useState(null);
+  const [fixed, setFixed] = useState({});
   const { get, set } = useData();
   const doc = get("steps", { days: {}, goal: 6000 });
   const [, setTick] = useState(0);
@@ -2449,7 +2476,7 @@ function StepsTab({ kg, height }) {
   useEffect(() => {
     const P = nativePrefs(); if (!P) return;
     let off = false;
-    const read = () => P.get({ key: "steps_native" }).then(r => { if (!off && r && r.value) { if (stepEngine.on) stepStop(); setNat(JSON.parse(r.value)); } }).catch(() => {});
+    const read = () => P.get({ key: "steps_fixed" }).then(f => { if (!off && f && f.value) setFixed(JSON.parse(f.value)); return P.get({ key: "steps_native" }); }).then(r => { if (!off && r && r.value) { if (stepEngine.on) stepStop(); setNat(JSON.parse(r.value)); } }).catch(() => {});
     read(); const i = setInterval(read, 2000);
     return () => { off = true; clearInterval(i); };
   }, []);
@@ -2458,9 +2485,9 @@ function StepsTab({ kg, height }) {
   useEffect(() => { const P = nativePrefs(); if (P) P.set({ key: "steps_cfg", value: JSON.stringify({ goal: doc.goal || 6000, stride }) }).catch(() => {}); }, [doc.goal, stride]);
   useEffect(() => {
     if (!nat) return;
-    const more = Object.keys(nat).filter(d => nat[d] - ((doc.days || {})[d] || 0) >= (d === todayStr() ? 100 : 1));
-    if (more.length) set("steps", x => { const days = Object.assign({}, (x && x.days) || {}); more.forEach(d => { days[d] = Math.max(days[d] || 0, nat[d]); }); return Object.assign({ goal: 6000 }, x || {}, { days }); });
-  }, [nat]);
+    const more = Object.keys(nat).filter(d => { const diff = nat[d] - ((doc.days || {})[d] || 0); return (fixed[d] ? Math.abs(diff) : diff) >= (d === todayStr() ? 100 : 1); });
+    if (more.length) set("steps", x => { const days = Object.assign({}, (x && x.days) || {}); more.forEach(d => { days[d] = fixed[d] ? nat[d] : Math.max(days[d] || 0, nat[d]); }); return Object.assign({ goal: 6000 }, x || {}, { days }); });
+  }, [nat, fixed]);
   useEffect(() => {
     flush();
     let n = 0;
@@ -2468,7 +2495,7 @@ function StepsTab({ kg, height }) {
     return () => { clearInterval(i); flush(); };
   }, []);
   const today = todayStr(), pend = lsGet(key, {});
-  const of = d => Math.max(((doc.days || {})[d] || 0) + (pend[d] || 0), (nat && nat[d]) || 0);
+  const of = d => nat && fixed[d] && nat[d] != null ? nat[d] : Math.max(((doc.days || {})[d] || 0) + (pend[d] || 0), (nat && nat[d]) || 0);
   const steps = of(today), goal = doc.goal || 6000, pct = Math.min(100, Math.round(steps / goal * 100));
   const km = steps * stride / 1000;
   const week = [...Array(7)].map((_, k) => { const dt = new Date(); dt.setDate(dt.getDate() - (6 - k)); return { d: FIT_DAYS[fitDayIdx(dt)].slice(0, 3), n: of(dt.getFullYear() + "-" + pad(dt.getMonth() + 1) + "-" + pad(dt.getDate())) }; });
@@ -2479,6 +2506,19 @@ function StepsTab({ kg, height }) {
     if (!err) setTimeout(() => { if (stepEngine.on && !stepEngine.got) { stepStop(); setMsg("مفيش قراءة من حساس الحركة على الجهاز ده."); } }, 3000);
   };
   const ask = (title, val, apply) => { const v = prompt(title, val); if (v === null) return; const n = Math.round(num(v)); if (n >= 0) { flush(); set("steps", x => apply(Object.assign({ days: {}, goal: 6000 }, x || {}), n)); } };
+  // تصحيح خطوات النهارده (مثلًا لو اتحسبت خطوات وانت في العربية)
+  const fixToday = async () => {
+    const v = prompt("عدد خطوات النهارده الصح", steps); if (v === null || !String(v).trim()) return;
+    const n = Math.max(0, Math.round(num(v)));
+    stepStop(); lsSet(key, {});
+    const P = nativePrefs();
+    if (P && nat) {
+      const nn = Object.assign({}, nat, { [today]: n }), nf = Object.assign({}, fixed, { [today]: 1 });
+      await P.set({ key: "steps_native", value: JSON.stringify(nn) }); await P.set({ key: "steps_fixed", value: JSON.stringify(nf) });
+      setNat(nn); setFixed(nf);
+    }
+    set("steps", x => Object.assign({ goal: 6000 }, x || {}, { days: Object.assign({}, (x && x.days) || {}, { [today]: n }) }));
+  };
   return h("div", { className: "fade" },
     h("div", { className: "card", style: { marginBottom: 12, textAlign: "center" } },
       h("div", { style: { width: 170, height: 170, margin: "4px auto 12px", borderRadius: "50%", background: "conic-gradient(var(--accent) " + pct + "%, var(--card2) 0)", display: "flex", alignItems: "center", justifyContent: "center" } },
@@ -2496,7 +2536,7 @@ function StepsTab({ kg, height }) {
         h("div", { style: { fontSize: 10 } }, x.d))))),
     h("div", { style: { display: "flex", gap: 8 } },
       h("button", { className: "btn btn-ghost", style: { flex: 1, fontSize: 13 }, onClick: () => ask("هدفك اليومي كام خطوة؟", goal, (x, n) => Object.assign(x, { goal: n || 6000 })) }, "🎯 الهدف"),
-      !nat && h("button", { className: "btn btn-ghost", style: { flex: 1, fontSize: 13 }, onClick: () => ask("عدد خطوات النهارده", steps, (x, n) => Object.assign(x, { days: Object.assign({}, x.days, { [today]: n }) })) }, "✏️ عدّل النهارده")));
+      h("button", { className: "btn btn-ghost", style: { flex: 1, fontSize: 13 }, onClick: fixToday }, "✏️ صحّح النهارده")));
 }
 
 // ── تذكير يومي بتسجيل المصروف (تطبيق الأندرويد) ──────────────
@@ -2504,6 +2544,11 @@ const EXP_MORNING = [
   ["صباح الخير ☀️", "متنساش تسجّل مصاريف النهارده."],
   ["يوم جديد 🌤️", "متنساش تسجّل مصاريف النهارده أول بأول."],
   ["صباح الفل 🌼", "كل ما تصرف سجّل.. متنساش مصاريف النهارده."]
+];
+const EXP_NOON = [
+  ["تذكرة لطيفة 🌷", "لو صرفت حاجة النهارده، سجّلها دلوقتي وانت فاكرها."],
+  ["نص اليوم عدّى ☕", "دقيقة واحدة تسجّل فيها مصاريفك تريّحك آخر اليوم."],
+  ["على راحتك 🤍", "لسه مفيش مصاريف متسجلة النهارده.. نسجّلها سوا؟"]
 ];
 const EXP_FORGOT = [
   ["نسيت تسجّل النهارده؟ 👀", "لسه مفيش ولا مصروف متسجل.. دقيقة وتخلّص."],
@@ -2520,12 +2565,14 @@ function expNotif(id, at, list) {
   return { id, title: m[0], body: m[1], schedule: { at, allowWhileIdle: true }, channelId: "reminders", largeIcon: "ic_large", smallIcon: "ic_stat_icon" };
 }
 // ١٤ يوم قدام: الصبح تذكير، وبالليل «نسيت» أو «شكر» لو النهارده متسجل
-function expNotifList(am, pm, hasToday, now) {
+function expNotifList(am, pm, hasToday, now, mid) {
   const out = [];
   const at = (k, t) => { const [hh, mm] = t.split(":").map(Number); return new Date(now.getFullYear(), now.getMonth(), now.getDate() + k, hh, mm, 0, 0); };
   for (let k = 0; k < 14; k++) {
     const a = at(k, am || "09:00"), p = at(k, pm || "21:00");
     if (a > now) out.push(expNotif(9400 + k, a, EXP_MORNING));
+    const d = at(k, mid || "15:00");
+    if (d > now && !(k === 0 && hasToday)) out.push(expNotif(9450 + k, d, EXP_NOON));
     if (p > now) out.push(expNotif(9420 + k, p, k === 0 && hasToday ? EXP_THANKS : EXP_FORGOT));
   }
   return out;
@@ -2535,14 +2582,14 @@ function expSchedule(cfg, hasToday) {
   const run = async () => {
     try {
       const LN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications; if (!LN) return false;
-      const ids = []; for (let i = 0; i < 34; i++) ids.push({ id: 9400 + i });
+      const ids = []; for (let i = 0; i < 70; i++) ids.push({ id: 9400 + i });
       try { await LN.cancel({ notifications: ids }); } catch (e) {}
       if (cfg.off) return true;
       let p = {}; try { p = await LN.requestPermissions(); } catch (e) {}
       if (p.display && p.display !== "granted") return false;
       try { await LN.createChannel({ id: "reminders", name: "التذكيرات والأذكار", importance: 4, visibility: 1, vibration: true }); } catch (e) {}
       const now = new Date(), pm = cfg.pm || cfg.time || "21:00";
-      const list = expNotifList(cfg.am, pm, hasToday, now);
+      const list = expNotifList(cfg.am, pm, hasToday, now, cfg.mid);
       // سجّل بعد ميعاد بالليل: الشكر يوصل بعد دقيقة (مرة واحدة في اليوم)
       const [hh, mm] = pm.split(":").map(Number);
       if (hasToday && now.getHours() * 60 + now.getMinutes() >= hh * 60 + mm && lsGet("allinone:expThanked", "") !== todayStr()) {
@@ -2554,6 +2601,19 @@ function expSchedule(cfg, hasToday) {
     } catch (e) { return false; }
   };
   return (expQueue = expQueue.then(run));
+}
+
+// الدوس على الإشعار بيفتح مكانه: من الوجهة المكتوبة فيه أو من رقمه (التمرين والعربية والمصاريف)
+function notifGo(n) {
+  const g = n && n.extra && n.extra.go; if (g && g !== "none") return g;
+  const id = Number(n && n.id);
+  if (id >= 9100 && id < 9200) return "fit:today";
+  if (id >= 9300 && id < 9380) return "car:svc";
+  if (id >= 9380 && id < 9400) return "car:odo";
+  if (id >= 9400 && id < 9500) return "expenses";
+  if (id >= 9000 && id < 9100) return "athkar";
+  if (id > 0 && id < 9000) return "athkar";
+  return "";
 }
 
 // إشعارات تذكير (في تطبيق الأندرويد فقط)
@@ -3035,6 +3095,7 @@ function FitModule({ prof, go }) {
   const { get, set } = useData();
   const fit = get("fit", null);
   const [wiz, setWiz] = useState(false); const [tab, setTab] = useState("today"); const [play, setPlay] = useState(null);
+  useNavTo("fit", sub => { setPlay(null); setTab(sub || "today"); window.scrollTo(0, 0); });
   const [mday, setMday] = useState(fitDayIdx()); const [open, setOpen] = useState(null); const [aiTxt, setAiTxt] = useState(""); const [aiBusy, setAiBusy] = useState(false);
   const [sheet, setSheet] = useState(null); const [dr, setDr] = useState(null); const [mf, setMf] = useState({ waist: "", chest: "", arm: "" });
   const [toast, toastNode] = useToast();

@@ -1833,7 +1833,7 @@ async function nativeExactOpen() { const LN = nativeLN(); if (!LN) return ""; tr
 function stopAdhan() { try { if (window.__adhanAudio) { window.__adhanAudio.pause(); window.__adhanAudio = null; } } catch (e) {} }
 // ══ نسخة الـ APK (Capacitor): إشعارات محلية حقيقية من نظام أندرويد، الأذان بصوته وقت الصلاة حتى والتطبيق مقفول ══
 const nativeLN = () => { try { const C = window.Capacitor; return C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.LocalNotifications ? C.Plugins.LocalNotifications : null; } catch (e) { return null; } };
-let _nativeP = null, _nativeListen = false, _nativeLast = "", _nativeExact = "";
+let _nativeP = null, _nativeLast = "", _nativeExact = "";
 function nativeSync() {
   if (!nativeLN()) return Promise.resolve("");
   if (_nativeP) return _nativeP;
@@ -1853,7 +1853,6 @@ async function nativePinWidget(manual) {
 async function nativeSyncRun() {
   const LN = nativeLN();
   try {
-    if (!_nativeListen) { _nativeListen = true; LN.addListener("localNotificationActionPerformed", ev => { const g = ev && ev.notification && ev.notification.extra && ev.notification.extra.go; if (g && g !== "none") { window.__nativeGo = g; window.dispatchEvent(new CustomEvent("allinone:go", { detail: g })); } }); }
     let perm = await LN.checkPermissions(); if (perm.display !== "granted") perm = await LN.requestPermissions();
     if (perm.display !== "granted") return "فعّل إذن الإشعارات للتطبيق من إعدادات الموبايل";
     try { const ex = await LN.checkExactNotificationSetting(); _nativeExact = ex && ex.exact_alarm || ""; } catch (e) { _nativeExact = ""; }
