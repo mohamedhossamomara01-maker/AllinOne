@@ -26,7 +26,7 @@ const h = React.createElement;
 
 function start() {
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
-const APP_VERSION = "v2026.11.29-g";
+const APP_VERSION = "v2026.11.30-a";
 if ("serviceWorker" in navigator && navigator.serviceWorker.controller) { let rl = false; navigator.serviceWorker.addEventListener("controllerchange", () => { if (rl) return; rl = true; location.reload(); }); }
 if ("serviceWorker" in navigator) { const reg = () => navigator.serviceWorker.register("./sw.js").catch(() => {}); if (document.readyState === "complete") reg(); else window.addEventListener("load", reg); }
 
@@ -1094,6 +1094,22 @@ function DailyModule() {
 }
 
 // ══════════════════════════════════════════════════════════════
+// احتياجات العربية: نفس الاحتياج بأي كتابة قريبة يتحسب مرة واحدة
+const NEED_SKIP = ["شراء", "عمل", "عربيه", "للعربيه", "سياره", "للسياره"];
+const needKey = s => itemWords(s).filter(w => !NEED_SKIP.includes(w)).sort().join(" ") || itemNorm(s).trim();
+// بيدمج المتكرر (لو أي نسخة منه اتعملت يبقى اتعمل) وبيدّي كل احتياج رقم ثابت عشان المزامنة ما تكررهوش
+function cleanNeeds(list) {
+  const map = new Map();
+  (list || []).forEach(x => {
+    if (!x || !String(x.name || "").trim()) return;
+    const k = needKey(x.name), old = map.get(k);
+    if (old) old.done = old.done || !!x.done;
+    else map.set(k, { ...x, id: "n:" + k, done: !!x.done });
+  });
+  return [...map.values()];
+}
+const needsDirty = list => { const c = cleanNeeds(list); return c.length !== (list || []).length || c.some((x, i) => x.id !== list[i].id); };
+
 // العربية: سجل صيانة + عداد ومواعيد بالكيلومتر + احتياجات + النقل الذكي + تقرير
 // ══════════════════════════════════════════════════════════════
 const CAR_CATS = [["oil", "زيت وفلاتر", "🛢️", "#d99a1d"], ["brakes", "فرامل", "⚙️", "#d6453d"], ["engine", "موتور وميكانيكا", "🔩", "#7c5cd6"], ["elec", "كهرباء", "⚡", "#2f7fd1"], ["tires", "كاوتش وعجل", "🔘", "#7b8794"], ["suspension", "تعليق وميزان", "🔧", "#23966a"], ["other", "تاني", "🔨", "#6b7280"]];
@@ -1247,8 +1263,17 @@ function CarModule({ prof }) {
     setForm(f => ({ ...f, amount: "", note: "", dueKm: "", paidBy: "me" })); setM(monthOf(form.date)); setView("list"); toast("اتضاف ✓");
   };
   const delEntry = id => { if (confirmDo("تحذف الصيانة دي؟")) upd(d => ({ ...d, entries: d.entries.filter(e => e.id !== id) })); };
-  const setNeeds = fn => upd(d => ({ ...d, needs: fn(d.needs || []) }));
-  const addNeed = () => { if (!newNeed.trim()) return; setNeeds(n => [...n, { name: newNeed.trim(), done: false }]); setNewNeed(""); };
+  useEffect(() => {
+    if (needs.length && needsDirty(needs)) upd(d => ({ ...d, needsBackup: d.needsBackup || d.needs, needs: cleanNeeds(d.needs) }));
+  }, [needs]);
+  const setNeeds = fn => upd(d => ({ ...d, needs: fn(cleanNeeds(d.needs)) }));
+  const addNeed = () => {
+    const name = newNeed.trim(); if (!name) return;
+    const k = needKey(name), old = cleanNeeds(needs).find(x => x.id === "n:" + k);
+    if (old && !old.done) return toast("موجود قبل كده: " + old.name);
+    setNeeds(n => old ? n.map(x => x.id === old.id ? { ...x, done: false } : x) : [{ id: "n:" + k, name, done: false }, ...n]);
+    setNewNeed(""); if (old) toast("رجّعته للمطلوب ✓");
+  };
   const tabs = [["list", "السجل"], ["add", "➕"], ["needs", "احتياجات"]].concat(prof.ride ? [["ind", "🛺 النقل الذكي"]] : []).concat([["stats", "تقرير"]]);
   const paidLbl = p => p === "fam" ? " · 👥 " + (prof.familyName || "الفرد") : p === "save" ? " · 💰 من التحويش" : "";
   const box = (children, st) => h("div", { className: "card", style: { marginBottom: 10, ...(st || {}) } }, children);
@@ -1320,16 +1345,24 @@ function CarModule({ prof }) {
     h(Field, { key: "k", label: "🎯 الميعاد الجاي عند (كم) — اختياري", hint: "هيتحط عليه تنبيه لوحده في «المواعيد الجاية»." }, h("input", { type: "number", inputMode: "numeric", value: form.dueKm, onChange: e => setForm(f => ({ ...f, dueKm: e.target.value })), placeholder: "مثلاً 233130" })),
     h(Field, { key: "p", label: "هتتخصم من مرتب مين؟" }, h("div", { style: { display: "flex", gap: 7 } }, [["me", "👤 مرتبي"]].concat(prof.familyName ? [["fam", "👥 " + prof.familyName]] : []).concat([["save", "💰 من التحويش"]]).map(([k, l]) => h("button", { key: k, type: "button", className: "chip" + (form.paidBy === k ? " on" : ""), style: { flex: 1, padding: 9 }, onClick: () => setForm(f => ({ ...f, paidBy: k })) }, l)))),
     h("button", { key: "s", className: "btn btn-primary", style: { width: "100%" }, onClick: doAdd }, "إضافة ✓")]);
-  else if (view === "needs") body = box([
-    h("div", { key: "i", style: { display: "flex", gap: 8, marginBottom: 10 } },
-      h("input", { value: newNeed, onChange: e => setNewNeed(e.target.value), onKeyDown: e => { if (e.key === "Enter") addNeed(); }, placeholder: "أضف احتياج جديد...", maxLength: 80 }),
-      h("button", { className: "btn btn-primary", style: { padding: "0 18px", fontSize: 18 }, onClick: addNeed, "aria-label": "إضافة" }, "+")),
-    h("div", { key: "c", style: { fontSize: 12, color: "var(--muted)", marginBottom: 4 } }, needs.filter(x => x.done).length + " / " + needs.length + " تم"),
-    needs.length === 0 && h("div", { key: "e", style: { fontSize: 12, color: "var(--muted)", padding: "10px 0" } }, "لسه مفيش احتياجات. ضيف اللي ناقص في العربية."),
-    needs.map((it, i) => h("div", { key: i, style: { display: "flex", alignItems: "center", gap: 10, padding: "10px 0", borderTop: "1px solid var(--line)" } },
-      h("div", { onClick: () => setNeeds(n => n.map((x, k) => k === i ? { ...x, done: !x.done } : x)), style: { width: 26, height: 26, borderRadius: 99, flexShrink: 0, cursor: "pointer", background: it.done ? "var(--ok)" : "transparent", border: "2.5px solid " + (it.done ? "var(--ok)" : "var(--danger)"), display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontSize: 13, fontWeight: 900 } }, it.done ? "✓" : ""),
-      h("span", { onClick: () => setNeeds(n => n.map((x, k) => k === i ? { ...x, done: !x.done } : x)), style: { fontSize: 13, flex: 1, cursor: "pointer", color: it.done ? "var(--muted)" : "var(--text)", textDecoration: it.done ? "line-through" : "none" } }, it.name),
-      h("button", { onClick: () => setNeeds(n => n.filter((_, k) => k !== i)), style: { background: "none", border: "none", cursor: "pointer", fontSize: 15, opacity: .6 }, "aria-label": "مسح" }, "🗑")))]);
+  else if (view === "needs") {
+    const list = cleanNeeds(needs), todo = list.filter(x => !x.done), done = list.filter(x => x.done);
+    const flip = id => setNeeds(n => n.map(x => x.id === id ? { ...x, done: !x.done } : x));
+    const row = it => h("div", { key: it.id, style: { display: "flex", alignItems: "center", gap: 10, padding: "8px 0", borderTop: "1px solid var(--line)" } },
+      h("div", { onClick: () => flip(it.id), style: { width: 22, height: 22, borderRadius: 99, flexShrink: 0, cursor: "pointer", background: it.done ? "var(--ok)" : "transparent", border: "2px solid " + (it.done ? "var(--ok)" : "var(--danger)"), display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontSize: 12, fontWeight: 900 } }, it.done ? "✓" : ""),
+      h("span", { onClick: () => flip(it.id), style: { fontSize: 12.5, flex: 1, cursor: "pointer", color: it.done ? "var(--muted)" : "var(--text)", textDecoration: it.done ? "line-through" : "none" } }, it.name),
+      h("button", { onClick: () => { if (confirmDo("تمسح «" + it.name + "»؟")) setNeeds(n => n.filter(x => x.id !== it.id)); }, style: { background: "none", border: "none", cursor: "pointer", fontSize: 14, opacity: .6 }, "aria-label": "مسح" }, "🗑"));
+    const head = (key, text) => h("div", { key, style: { fontSize: 12.5, fontWeight: 900, margin: "8px 0 4px" } }, text);
+    body = box([
+      h("div", { key: "i", style: { display: "flex", gap: 8, marginBottom: 10 } },
+        h("input", { value: newNeed, onChange: e => setNewNeed(e.target.value), onKeyDown: e => { if (e.key === "Enter") addNeed(); }, placeholder: "أضف احتياج جديد...", maxLength: 80 }),
+        h("button", { className: "btn btn-primary", style: { padding: "0 18px", fontSize: 18 }, onClick: addNeed, "aria-label": "إضافة" }, "+")),
+      list.length === 0 && h("div", { key: "e", style: { fontSize: 12, color: "var(--muted)", padding: "10px 0" } }, "لسه مفيش احتياجات. ضيف اللي ناقص في العربية."),
+      todo.length > 0 && head("th", "🔴 المطلوب (" + todo.length + ")"),
+      todo.map(row),
+      done.length > 0 && head("dh", "✅ اتعمل (" + done.length + ")"),
+      done.map(row)]);
+  }
   else if (view === "ind") body = h(RideSection, { ind, petrolPrice, upd, m, setM, toast });
   else if (view === "stats") {
     const byMon = {}; all.forEach(e => { const k = monthOf(e.date); (byMon[k] = byMon[k] || { total: 0, cnt: 0 }); byMon[k].total += e.amount; byMon[k].cnt++; });
