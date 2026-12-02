@@ -1345,6 +1345,7 @@ function MushafReader({ page, setPage, onBack, reciters, recitersErr, selectedRe
       .then(d => { if (!cancelled) setData(d && d.data ? d.data : null); })
       .catch(() => { if (!cancelled) setErr("معرفتش أجيب الصفحة دلوقتي، جرب تاني."); });
     svLocal("quran_last_page", page);
+    svLocal("quran_last_pos", { page, frac: 0 });
     return () => { cancelled = true; };
   }, [page, readMode]);
 
@@ -1504,6 +1505,30 @@ function ContinuousMushaf({ startPage, setPage, onBack, onMenu, fontSize, setFon
     });
   };
   useEffect(() => { pendingRef.current = false; }, [pages]);
+  // أول فتح: ارجع لنفس مكان الوقوف جوه الصفحة بعد ما الصفحة تتحمّل
+  useEffect(() => {
+    const pos = ld("quran_last_pos", null);
+    if (!pos || pos.page !== startPage || !(pos.frac > 0.02)) return;
+    let n = 0, last = -1, stable = 0;
+    const t = setInterval(() => {
+      const b = document.querySelector('[data-mpage="' + startPage + '"]'); n++;
+      if (b) {
+        const r = b.getBoundingClientRect();
+        if (r.height > 300) {
+          window.scrollTo(0, window.scrollY + r.top + pos.frac * r.height - window.innerHeight * 0.35);
+          stable = Math.abs(r.height - last) < 2 ? stable + 1 : 0; last = r.height;
+          if (stable >= 3) { clearInterval(t); return; }
+        }
+      }
+      if (n > 40) clearInterval(t);
+    }, 150);
+    return () => clearInterval(t);
+  }, []);
+  useEffect(() => {
+    const flush = () => { try { window.__quranTrack && window.__quranTrack(); } catch (e) {} };
+    document.addEventListener("visibilitychange", flush); window.addEventListener("pagehide", flush);
+    return () => { document.removeEventListener("visibilitychange", flush); window.removeEventListener("pagehide", flush); };
+  }, []);
   useEffect(() => {
     const trackVisible = () => {
       const blocks = document.querySelectorAll("[data-mpage]");
@@ -1511,7 +1536,10 @@ function ContinuousMushaf({ startPage, setPage, onBack, onMenu, fontSize, setFon
       let cur = null;
       blocks.forEach(b => { const r = b.getBoundingClientRect(); if (r.top <= line && r.bottom > line) cur = +b.getAttribute("data-mpage"); });
       if (cur && cur !== ownPageRef.current) { ownPageRef.current = cur; setPage(cur); }
+      // نفس المكان جوه الصفحة (مش أول الصفحة بس)
+      if (cur) { const b = document.querySelector('[data-mpage="' + cur + '"]'); if (b) { const r = b.getBoundingClientRect(); if (r.height > 50) svLocal("quran_last_pos", { page: cur, frac: Math.min(1, Math.max(0, (line - r.top) / r.height)) }); } }
     };
+    window.__quranTrack = trackVisible;
     const checkFill = () => {
       if (document.documentElement.scrollHeight <= window.innerHeight + 60) loadNext();
     };
