@@ -5,7 +5,9 @@ let UID = "anon", PREFS = null, SB = null;
 const LOCAL_ONLY = new Set(["last_known_location", "prayer_timings_last", "custom_reminders_fired", "athkar_push_settings"]);
 const nk = k => "allinone:a:" + UID + ":" + k;
 const ld = (k, d) => { try { const v = localStorage.getItem(nk(k)); return v !== null ? JSON.parse(v) : d; } catch (e) { return d; } };
-const svLocal = (k, v) => { try { localStorage.setItem(nk(k), JSON.stringify(v)); } catch (e) {} };
+const natPrefs = () => { try { const C = window.Capacitor; return C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.Preferences || null; } catch (e) { return null; } };
+const svLocal = (k, v) => { if (k === "quran_last_page" || k === "quran_last_pos") { const P = natPrefs(); if (P) P.set({ key: nk(k), value: JSON.stringify(v) }).catch(() => {}); } svLocal0(k, v); };
+const svLocal0 = (k, v) => { try { localStorage.setItem(nk(k), JSON.stringify(v)); } catch (e) {} };
 const sv = (k, v) => { svLocal(k, v); if (!LOCAL_ONLY.has(k) && PREFS) PREFS.set(k, v); };
 const DK = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
 const T = { bg: "var(--bg)", card: "var(--card)", bdr: "var(--line)", blue: "var(--accent)", green: "var(--ok)", red: "var(--danger)", orange: "var(--accent)", purple: "var(--accent2)" };
@@ -1338,13 +1340,13 @@ function MushafReader({ page, setPage, onBack, reciters, recitersErr, selectedRe
   const [activeAyah, setActiveAyah] = useState(null);
   const starts = useQuarterStarts();
   useEffect(() => {
-    if (readMode === "scroll") { svLocal("quran_last_page", page); return; } // وضع التمرير المتصل بيجيب صفحاته بنفسه
+    if (readMode === "scroll") { svLocal("quran_last_page", page); window.__quranPage = page; return; } // وضع التمرير المتصل بيجيب صفحاته بنفسه
     let cancelled = false;
     setData(null); setErr(""); setActiveAyah(null);
     cachedJson(quranPageUrl(page), { valid: validQuranPage })
       .then(d => { if (!cancelled) setData(d && d.data ? d.data : null); })
       .catch(() => { if (!cancelled) setErr("معرفتش أجيب الصفحة دلوقتي، جرب تاني."); });
-    svLocal("quran_last_page", page);
+    svLocal("quran_last_page", page); window.__quranPage = page;
     svLocal("quran_last_pos", { page, frac: 0 });
     return () => { cancelled = true; };
   }, [page, readMode]);
@@ -1537,6 +1539,7 @@ function ContinuousMushaf({ startPage, setPage, onBack, onMenu, fontSize, setFon
       blocks.forEach(b => { const r = b.getBoundingClientRect(); if (r.top <= line && r.bottom > line) cur = +b.getAttribute("data-mpage"); });
       if (cur && cur !== ownPageRef.current) { ownPageRef.current = cur; setPage(cur); }
       // نفس المكان جوه الصفحة (مش أول الصفحة بس)
+      if (cur) { svLocal("quran_last_page", cur); window.__quranPage = cur; }
       if (cur) { const b = document.querySelector('[data-mpage="' + cur + '"]'); if (b) { const r = b.getBoundingClientRect(); if (r.height > 50) svLocal("quran_last_pos", { page: cur, frac: Math.min(1, Math.max(0, (line - r.top) / r.height)) }); } }
     };
     window.__quranTrack = trackVisible;
@@ -2080,6 +2083,14 @@ function QuranIndexScreen() {
   const [unitKind, setUnitKind] = useState(null);
   const [listenSurah, setListenSurah] = useState(null);
   const [page, setPage] = useState(() => ld("quran_last_page", 1));
+  const [, bumpLast] = useState(0);
+  useEffect(() => {
+    const P = natPrefs(); if (!P) return;
+    Promise.all(["quran_last_page", "quran_last_pos"].map(k => P.get({ key: nk(k) }).then(r => [k, r && r.value ? JSON.parse(r.value) : null]))).then(rs => {
+      rs.forEach(([k, v]) => { if (v != null && JSON.stringify(v) !== JSON.stringify(ld(k, null))) svLocal0(k, v); });
+      window.__quranPage = null; bumpLast(x => x + 1);
+    }).catch(() => {});
+  }, []);
   const [resolving, setResolving] = useState(false);
   const [drawerScreen, setDrawerScreen] = useState(null);
   const [fontSize, setFontSize] = useState(() => ld("quran_font_size", 20));
@@ -2192,7 +2203,7 @@ function QuranIndexScreen() {
       onBack: () => goBackTo("home")
     });
   }
-  const lastPage = ld("quran_last_page", null);
+  const lastPage = window.__quranPage || ld("quran_last_page", null);
   return E("div", { style: { padding: "14px 4px" } },
     lastPage && E("button", {
       onClick: () => openReader(lastPage),
