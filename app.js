@@ -68,6 +68,44 @@ input[type=number]{-moz-appearance:textfield}input::-webkit-outer-spin-button,in
 .fade{animation:fade .25s ease}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .spin{width:22px;height:22px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:sp .8s linear infinite;display:inline-block}@keyframes sp{to{transform:rotate(360deg)}}
 ::-webkit-scrollbar{width:4px;height:4px}::-webkit-scrollbar-thumb{background:var(--line);border-radius:9px}
+/* ── مدرّبي: مكوّنات الواجهة (ٱلاتجاه RTL) ── */
+.fx-tabs{display:flex;gap:4px;background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:4px;margin-bottom:14px;position:sticky;top:58px;z-index:10}
+.fx-tab{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px 5px;border:none;background:transparent;color:var(--muted);font-weight:800;font-size:10.5px;border-radius:12px;cursor:pointer;line-height:1.25}
+.fx-tab.on{background:var(--accent);color:var(--accent-ink);box-shadow:0 3px 10px rgba(0,0,0,.16)}
+.fx-hero{position:relative;overflow:hidden;border-radius:22px;padding:15px 14px 13px;margin-bottom:12px;background:linear-gradient(155deg,#12525a 0%,#0d3a41 58%,#0a2c31 100%);border:1px solid rgba(255,255,255,.10);box-shadow:0 16px 34px rgba(5,32,34,.32);color:#fff}
+.fx-hero:after{content:"";position:absolute;left:-40px;bottom:-70px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(226,179,81,.30),transparent 68%);pointer-events:none}
+.fx-hbadge{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.13);color:#fff;border:1px solid rgba(255,255,255,.15)}
+.fx-htitle{font-size:23px;font-weight:900;line-height:1.25;margin:8px 0 0;letter-spacing:-.2px}
+.fx-hmeta{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 11px}
+.fx-hpill{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.10);color:rgba(255,255,255,.93)}
+.fx-cta{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;padding:13px;border:none;border-radius:14px;background:linear-gradient(135deg,#eec472,#d9a441);color:#241b07;font-weight:900;font-size:15px;cursor:pointer;box-shadow:0 8px 20px rgba(217,164,65,.28);transition:transform .08s}
+.fx-cta:active{transform:scale(.985)}
+.fx-thumb{width:46px;height:46px;border-radius:13px;object-fit:cover;flex-shrink:0;box-shadow:0 6px 14px rgba(0,0,0,.30)}
+.fx-tiles{display:flex;gap:8px}
+.fx-tile{flex:1;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:9px 6px;text-align:center}
+.fx-tile b{display:block;font-size:19px;font-weight:900;line-height:1.25;margin-top:2px}
+.fx-tile span{display:block;font-size:10.5px;font-weight:700;color:var(--muted);margin-top:1px}
+.fx-etile{width:44px;height:44px;border-radius:12px;background:var(--card2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
+.fx-etile img,.fx-etile svg,.fx-etile canvas,.fx-etile>div,.fx-etile>span{background:transparent !important;box-shadow:none !important;border-radius:0 !important;border:none !important}
+.fx-etile img{width:44px !important;height:44px !important;object-fit:contain;transform:scale(1.04)}
+.fx-etile svg{transform:scale(1.06)}
+.fx-sec{display:flex;align-items:center;gap:8px;margin:14px 0 2px;font-size:11px;font-weight:900;color:var(--muted)}
+.fx-sec em{flex:1;height:1px;background:var(--line);font-style:normal}
+.fx-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);cursor:pointer;min-height:52px}
+.fx-sec+.fx-row{border-top:none}
+.fx-ix{width:22px;height:22px;border-radius:7px;background:var(--card2);border:1px solid var(--line);color:var(--muted);font-weight:900;font-size:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.fx-name{font-weight:800;font-size:14px;line-height:1.35}
+.fx-meta{font-size:11px;color:var(--muted);margin-top:2px}
+.fx-chip{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:800;color:var(--muted);background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:3px 8px;white-space:nowrap}
+.fx-num{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;display:inline-block;white-space:nowrap}
+.fx-btn{display:flex;align-items:center;gap:10px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 13px;font-weight:800;font-size:13.5px;color:var(--text);cursor:pointer;text-align:right;min-height:48px}
+.fx-btn .fx-chev{color:var(--muted);margin-inline-start:auto;display:flex}
+.fx-week{display:flex;gap:5px}
+.fx-day{flex:1;min-width:0;text-align:center}
+.fx-day b{display:flex;align-items:center;justify-content:center;height:32px;border-radius:11px;background:var(--card2);border:1px solid var(--line);font-size:10.5px;font-weight:800;color:var(--muted);white-space:nowrap;overflow:hidden}
+.fx-day b.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.fx-day b.planned{border-color:var(--accent2)}
+.fx-day i{display:block;font-size:9px;color:var(--muted);margin-top:3px;font-style:normal;font-weight:700}
 `;
 
 // ── الداتا: مخزن بيانات المستخدم (محلي فوري + مزامنة سحابية) ────
@@ -2709,7 +2747,7 @@ function FitWizard({ initial, defaultName, onExit, onFinish }) {
   const nut = fitNutrition(Object.assign({}, d, { perWeek: d.days.filter(x => x.on).length }), kg, 0);
   const card = (on, onClick, children, extra) => h("div", { onClick, style: Object.assign({ background: on ? "rgba(47,107,255,.18)" : FW.card, border: "2px solid " + (on ? FW.blue : FW.line), borderRadius: 18, padding: "14px 16px", cursor: "pointer", display: "flex", alignItems: "center", gap: 12, fontWeight: 800, fontSize: 16, color: "#fff" }, extra || {}) }, children);
   const title = (ic, q) => h("div", { style: { textAlign: "center", margin: "6px 0 14px" } }, h("div", { style: { fontSize: 30, marginBottom: 6 } }, ic), h("div", { style: { fontSize: 24, fontWeight: 900, lineHeight: 1.4 } }, q));
-  const coach = txt => h("div", { style: { display: "flex", gap: 10, alignItems: "flex-start", background: FW.card, border: "1px solid " + FW.line, borderRadius: 16, padding: "12px 14px", marginTop: 16, fontSize: 13.5, lineHeight: 1.8, color: "#cdd6f4" } }, h("span", { style: { fontSize: 18, color: FW.blue2 } }, "✨"), h("span", null, txt));
+  const coach = txt => h("div", { style: { display: "flex", gap: 10, alignItems: "flex-start", background: FW.card, border: "1px solid " + FW.line, borderRadius: 16, padding: "12px 14px", marginTop: 16, fontSize: 13.5, lineHeight: 1.8, color: "#cdd6f4" } }, h("span", { style: { fontSize: 18, color: FW.blue2 } }, "•"), h("span", null, txt));
   const goalMap = { build: ["🏋️", "بناء عضل"], fit: ["🧘", "محافظة على اللياقة"], lose: ["🔥", "خسارة وزن"] };
   const hlAll = FIT_MUSCLES.map(x => x[0]);
   let body = null, canNext = true;
@@ -2964,7 +3002,27 @@ function FitGif(p) {
   const st = p.sm ? { width: p.sm, height: p.sm, borderRadius: 14, flexShrink: 0, background: "#fff", overflow: "hidden", boxShadow: "0 2px 10px rgba(0,0,0,.18)" } : { height: p.h || 190, width: "100%", maxWidth: 360, margin: "0 auto", borderRadius: 20, background: "#fff", overflow: "hidden", boxShadow: "0 10px 28px rgba(0,0,0,.28)", border: "1px solid rgba(91,140,255,.35)" };
   return h("div", { style: st }, h("img", { src: "media/" + (FIT_GENDER === "f" ? "f/" : "") + fitGifName(p.id) + ".webp", alt: "", draggable: false, onError: () => setBad(true), style: { width: "100%", height: "100%", objectFit: "contain", display: "block" } }));
 }
-function FitAnim(p) { if (fitGifName(p.id)) return h(FitGif, p); const k = FIT_LOT[p.id]; return k ? h(FitLottie, { k, id: p.id, h: p.h, sm: p.sm }) : h(FitAnimRig, p); }
+const FIT_NEWPIC = ["bbcurl","bbrdl","bbrow","bbshrug","bbsquat","bench","benchdip","bicycle","birddog","bridge1","bwcurl","bwrow","cablecrunch","cablecurl","cablefly","calfraise","cd_chest","cd_child","cd_ham","cd_legs","cd_neck","cd_quad","cd_spine","cd_tri","chairsq","cobra","crunch","dbcalf","dbcurl","dbext","dbfly","dbfront","dbkick","dblunge","dbohp","dbpress","dbpull","dbrdl","dbrow","dbsumo","dbswing","dbthrust","deadbug","diamond","donkey","glutebridge","goblet","hammer","handwalk","hang","hipthrust","kneepush","lateral","latpull","legcurl","legext","legpress","legraise","lunge","machcalf","machshoulder","mountain","ohp","pikepush","plank","plankleg","pullup","pushdown","pushup","pushup_wide","rope","shrug","skull","squat","superman","vsit","wallpush","wallsit","wristcurl","wu_arms","wu_catcow","wu_hips","wu_march","wu_thread","ytraise"];
+const FIT_STILLFIRST = ["plank","cd_chest","wallsit"]; // originals for these are single-frame: use the generated still
+const FIT_ANIM = ["bbcurl","bbrdl","bbrow","bbsquat","benchdip","bridge1","bwcurl","bwrow","cablecrunch","cablecurl","cablefly","calfraise","cd_child","cd_ham","cd_neck","cd_quad","cd_spine","cd_tri","chairsq","cobra","dbcalf","dbcurl","dbext","dbfront","dbkick","dblunge","dbohp","dbrdl","dbrow","dbsumo","dbswing","dbthrust","donkey","goblet","hammer","handwalk","hipthrust","kneepush","lateral","latpull","legcurl","legext","legpress","legraise","lunge","machcalf","machshoulder","ohp","pikepush","plankleg","pullup","pushdown","rope","skull","squat","vsit","wallpush","wristcurl","wu_arms","wu_catcow","wu_hips","wu_march","ytraise"];
+function fitPicSrc(id) { return FIT_NEWPIC.indexOf(id) >= 0 ? "media/x/" + id + ".png" : null; }
+function fitAnimSrc(id) { return FIT_ANIM.indexOf(id) >= 0 ? "media/x/" + id + ".webp" : null; }
+function FitPic(p) {
+  const src = fitPicSrc(p.id);
+  if (!src) return h(FitAnim, p);
+  const z = p.sm || p.h || 44;
+  return h("div", { style: { width: z, height: z, flexShrink: 0, overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", background: "none" } },
+    h("img", { src, alt: "", draggable: false, style: { width: "100%", height: "100%", objectFit: "contain", display: "block" } }));
+}
+function FitLoop(p) {
+  const src = fitAnimSrc(p.id);
+  const z = p.sm || p.h || 190;
+  const st = p.sm
+    ? { width: z, height: z, flexShrink: 0, overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", background: "none" }
+    : { height: z, width: "100%", maxWidth: 360, margin: "0 auto", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center" };
+  return h("div", { style: st }, h("img", { src, alt: "", draggable: false, style: { width: "100%", height: "100%", objectFit: "contain", display: "block" } }));
+}
+function FitAnim(p) { if (fitAnimSrc(p.id)) return h(FitLoop, p); if (FIT_STILLFIRST.indexOf(p.id) >= 0 && fitPicSrc(p.id)) return h(FitPic, p); if (fitGifName(p.id)) return h(FitGif, p); if (fitPicSrc(p.id)) return h(FitPic, p); const k = FIT_LOT[p.id]; return k ? h(FitLottie, { k, id: p.id, h: p.h, sm: p.sm }) : h(FitAnimRig, p); }
 function fitFrontStr(p, ex) {
   let SK = "#e4e7ec", SKd = "#c3c9d3", SH = "#d3d8e0", SHd = "#b4bcc9", DK = "#2b3142", HR = "#2b1d17", SHOE = "#f4f6fa"; const AN = fitAnimal(); if (AN) { SK = AN.f; SKd = AN.f2; SH = AN.f; SHd = AN.f2; HR = AN.d; }
   const rad = a => a * Math.PI / 180, pt = (o, L, a) => [o[0] + L * Math.sin(rad(a)), o[1] + L * Math.cos(rad(a))];
@@ -3037,7 +3095,7 @@ function FitInfo({ id }) {
     h(FitAnim, { id, h: 190 }),
     h("div", { style: { marginTop: 10 } }, st.map((s, i) => h("div", { key: i, style: { display: "flex", gap: 8, margin: "6px 0", fontSize: 13.5, lineHeight: 1.8 } }, h("span", { style: { width: 22, height: 22, borderRadius: 99, background: "#2f6bff", color: "#fff", fontSize: 12, fontWeight: 900, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, marginTop: 3 } }, i + 1), h("span", null, s)))),
     FIT_MIST[key] && h("div", { style: { fontSize: 12.5, color: "#fbbf24", margin: "6px 0" } }, "⚠️ غلطة شائعة: " + FIT_MIST[key]),
-    e && e[5] && h("div", { style: { fontSize: 12.5, color: "#9db7ff", margin: "4px 0" } }, "✨ " + e[5]),
+    e && e[5] && h("div", { style: { fontSize: 12.5, color: "#9db7ff", margin: "4px 0" } }, "• " + e[5]),
     FIT_IMG[id] && h("details", { style: { marginTop: 8 } }, h("summary", { style: { cursor: "pointer", color: "#9db7ff", fontSize: 12.5 } }, "📷 صورة حقيقية للتمرين (للمرجع)"), h(FitPic, { id, h: 170 })),
     id !== "cardio" && h("a", { href: fitVideo(id), target: "_blank", rel: "noopener", style: { display: "inline-block", marginTop: 8, background: "#ff0033", color: "#fff", padding: "8px 14px", borderRadius: 12, fontWeight: 800, fontSize: 13, textDecoration: "none" } }, "▶ شوف فيديو حقيقي للتمرين"));
 }
@@ -3091,6 +3149,87 @@ function FitPlayer({ sess, week, pf, hist, onClose, onDone }) {
       h("button", { onClick: nextEx, style: { background: "none", border: "none", color: FW.mut, fontWeight: 800, cursor: "pointer", padding: 4 } }, "تخطّي التمرين ⏭")));
 }
 
+// ══════════════════════════════════════════════════════════════
+// مدرّبي — أيقونات SVG (بدل الإيموجي) + حلقة تقدّم
+// ══════════════════════════════════════════════════════════════
+const FIT_ICO = {
+  calendar: ["M8 2v4M16 2v4", "M3.5 6.5h17v14h-17z", "M3.5 11h17"],
+  list: ["M9 6h11M9 12h11M9 18h11", "M4.2 6h.01M4.2 12h.01M4.2 18h.01"],
+  utensils: ["M6 3v6.5a2 2 0 004 0V3", "M8 11.5V21", "M16.5 3c-1.7 2.1-2.6 4-2.6 6.4 0 1.6 1.2 2.9 2.6 2.9s2.6-1.3 2.6-2.9C19.1 7 18.2 5.1 16.5 3z", "M16.5 12.3V21"],
+  route: ["M4.5 19.5a2 2 0 100-4 2 2 0 000 4z", "M19.5 8.5a2 2 0 100-4 2 2 0 000 4z", "M6.5 15.5V9a3 3 0 013-3h8"],
+  chart: ["M18 20V10M12 20V4M6 20v-6"],
+  play: ["M8.5 4.5l10.5 7.5-10.5 7.5z"],
+  clock: ["M12 21a9 9 0 100-18 9 9 0 000 18z", "M12 7.3V12l3.2 2.1"],
+  dumbbell: ["M6.5 6v12M17.5 6v12M3 9.5v5M21 9.5v5M6.5 12h11"],
+  check: ["M20 6.5L9.2 17.3 4 12.1"],
+  chevron: ["M14.5 6l-6 6 6 6"],
+  plus: ["M12 5v14M5 12h14"],
+  droplet: ["M12 3l5.2 5.4a7.4 7.4 0 11-10.4 0z"],
+  spark: ["M12 3l1.7 4.6L18 9.3l-4.3 1.7L12 15.6l-1.7-4.6L6 9.3l4.3-1.7L12 3z", "M18.6 15.6l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7.7-1.9z"],
+  bolt: ["M13.2 2L4 14h6.8L9.8 22 20 9.8h-7L13.2 2z"],
+  flame: ["M12 22c3.9 0 6.5-2.6 6.5-6.2C18.5 11.2 12 4.5 12 4.5S5.5 11.2 5.5 15.8C5.5 19.4 8.1 22 12 22z", "M12 22c1.8 0 3-1.3 3-3 0-2.1-3-5-3-5s-3 2.9-3 5c0 1.7 1.2 3 3 3z"],
+  sun: ["M12 17a5 5 0 100-10 5 5 0 000 10z", "M12 1.6v2.4M12 20v2.4M2.6 12H1M23 12h-1.6M5.6 5.6L3.9 3.9M20.1 20.1l-1.7-1.7M18.4 5.6l1.7-1.7M3.9 20.1l1.7-1.7"],
+  moon: ["M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"],
+  ruler: ["M3.2 15.6L15.6 3.2l5.2 5.2L8.4 20.8z", "M7.6 11.2l2 2M10.6 8.2l2 2M13.6 5.2l2 2"],
+  scale: ["M12 3.2v2.6", "M5 6.4h14l2 6.4H3l2-6.4z", "M8 20.8h8", "M12 12.8v8"],
+  trophy: ["M8.2 3.5h7.6v5.2a3.8 3.8 0 01-7.6 0V3.5z", "M6 4.2H3.4v1.5a3.4 3.4 0 003.3 3.4M18 4.2h2.6v1.5a3.4 3.4 0 01-3.3 3.4", "M9.6 20.5h4.8M12 12.5v8"],
+  bell: ["M18 8.6a6 6 0 10-12 0c0 6.4-2.5 7.9-2.5 7.9h17S18 15 18 8.6", "M13.7 20.4a2 2 0 01-3.4 0"],
+  backpack: ["M6.6 8.6a5.4 5.4 0 0110.8 0V19a2 2 0 01-2 2H8.6a2 2 0 01-2-2z", "M9.6 8.6h4.8", "M9.4 13.2h5.2"],
+  pencil: ["M12.4 20.6h8.6", "M16.6 3.6a2.1 2.1 0 013 3L7.2 19.2l-4.1 1.1 1.1-4.1z"],
+  refresh: ["M20.6 12a8.6 8.6 0 11-2.9-6.4", "M20.6 3.2v6h-6"],
+  info: ["M12 21a9 9 0 100-18 9 9 0 000 18z", "M12 16.6v-5.1M12 8.1h.01"],
+  send: ["M21.4 2.6L11 13", "M21.4 2.6l-6.7 18.8-3.7-8.4-8.4-3.7 18.8-6.7z"],
+  target: ["M12 21a9 9 0 100-18 9 9 0 000 18z", "M12 16.4a4.4 4.4 0 100-8.8 4.4 4.4 0 000 8.8z", "M12 13.4a1.4 1.4 0 100-2.8 1.4 1.4 0 000 2.8z"],
+  weight: ["M6.6 8h10.8l2.2 12.4H4.4z", "M9.4 8a2.6 2.6 0 015.2 0", "M12 12.4v2.2"],
+  apple: ["M12 8.4c-1.4-2.2-4-2.4-5.4-.8-1.6 1.8-1 5.6 1 8.6 1.2 1.8 2.4 2.4 3.4 1.9.7-.3 1.3-.3 2 0 1 .5 2.2-.1 3.4-1.9 2-3 2.6-6.8 1-8.6-1.4-1.6-4-1.4-5.4.8z", "M12 8.4V5.6c0-1.2.8-2.2 2-2.4"],
+  push: ["M3 12h18", "M8.5 7.5L4 12l4.5 4.5", "M15.5 7.5L20 12l-4.5 4.5"],
+  pull: ["M2.5 12h4.5", "M17 12h4.5", "M11 7.2L6.8 12l4.2 4.8", "M13 7.2L17.2 12 13 16.8"],
+  squat: ["M12 3v10.5", "M8 10l4 4 4-4", "M4 20.5h16"],
+  hinge: ["M5.5 20.5V10", "M5.5 10L16 4.5", "M5.5 20.5h14"],
+  lunge: ["M12 2.8v5.2", "M12 8l-5 6.2v6", "M12 8l5 6.2v6"],
+  core: ["M3 13.5h18", "M6.5 13.5v6", "M17.5 13.5v6", "M3 13.5L8 9"],
+  cardio: ["M2 12h4.2l2.6-6.5 4.4 13 2.6-6.5H22"],
+  stretch: ["M12 3.4v17.2", "M8.6 6.8L12 3.4l3.4 3.4", "M8.6 17.2L12 20.6l3.4-3.4"],
+  stretch2: ["M5 19.6h14", "M5 19.6L11.2 8", "M11.2 8h6.6"],
+  calf: ["M4 20.6h16", "M12 20.6V10.2", "M8.8 13.4L12 10.2l3.2 3.2"]
+};
+function FitIco({ n, s, c, w }) {
+  const d = FIT_ICO[n] || FIT_ICO.info;
+  return h("svg", { width: s || 18, height: s || 18, viewBox: "0 0 24 24", fill: "none", stroke: c || "currentColor", strokeWidth: w || 1.9, strokeLinecap: "round", strokeLinejoin: "round", style: { flexShrink: 0, display: "block" }, "aria-hidden": "true" },
+    d.map((p, i) => h("path", { key: i, d: p, fill: n === "play" ? (c || "currentColor") : "none" })));
+}
+const FIT_MOVE = {
+  push: ["pushup", "pushup_wide", "dbpress", "dbfly", "bench", "cablefly", "pikepush", "dbohp", "lateral", "ohp", "machshoulder", "diamond", "benchdip", "dbext", "skull", "pushdown"],
+  pull: ["bwrow", "superman", "dbrow", "pullup", "bbrow", "latpull", "bwcurl", "dbcurl", "hammer", "bbcurl", "cablecurl", "shrug", "bbshrug", "ytraise", "hang", "wristcurl"],
+  squat: ["squat", "goblet", "bbsquat", "legpress", "legext", "calfraise", "dbcalf", "machcalf", "wallsit", "dbsumo"],
+  hinge: ["bridge1", "dbrdl", "bbrdl", "legcurl", "glutebridge", "donkey", "dbthrust", "hipthrust"],
+  lunge: ["lunge", "dblunge"],
+  core: ["crunch", "plank", "legraise", "bicycle", "cablecrunch", "birddog", "deadbug", "vsit", "mountain", "plankleg", "cobra", "handwalk"],
+  cardio: ["cardio", "rope", "march"]
+};
+const FIT_MOVE_BY_MUS = { chest: "push", triceps: "push", shoulders: "push", back: "pull", biceps: "pull", traps: "pull", forearms: "pull", quads: "squat", calves: "squat", hams: "hinge", glutes: "hinge", abs: "core" };
+function fitMove(id) {
+  const k = String(id), e = FIT_EXB[k];
+  if (/^wu_/.test(k)) return "sun";
+  if (k === "cd_ham" || k === "cd_spine" || k === "cd_child") return "stretch2";
+  if (/^cd_/.test(k)) return "stretch";
+  if (k === "mountain") return "cardio";
+  if (e && e[2] === "calves") return "calf";
+  for (const mv in FIT_MOVE) if (FIT_MOVE[mv].indexOf(k) >= 0) return mv;
+  return (e && FIT_MOVE_BY_MUS[e[2]]) || "core";
+}
+function FitExTile({ id, s: sz }) {
+  const z = sz || 42;
+  return h("div", { style: { width: z, height: z, borderRadius: 12, background: "var(--card2)", border: "1px solid var(--line)", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--accent)", flexShrink: 0 } },
+    h(FitIco, { n: fitMove(id), s: Math.round(z * 0.52), w: 2 }));
+}
+function FitRing({ pct, size, color, track }) {
+  const z = size || 46, r = (z - 7) / 2, C = 2 * Math.PI * r, p = clamp(pct || 0, 0, 100);
+  return h("svg", { width: z, height: z, viewBox: "0 0 " + z + " " + z, style: { flexShrink: 0, display: "block" } },
+    h("circle", { cx: z / 2, cy: z / 2, r: r, fill: "none", stroke: track || "var(--card2)", strokeWidth: 5 }),
+    h("circle", { cx: z / 2, cy: z / 2, r: r, fill: "none", stroke: color || "var(--accent)", strokeWidth: 5, strokeLinecap: "round", strokeDasharray: C, strokeDashoffset: C * (1 - p / 100), transform: "rotate(-90 " + z / 2 + " " + z / 2 + ")", style: { transition: "stroke-dashoffset .5s" } }));
+}
+
 function FitModule({ prof, go }) {
   const { get, set } = useData();
   const fit = get("fit", null);
@@ -3135,56 +3274,214 @@ function FitModule({ prof, go }) {
   const weekDone = last7.filter(x => x.on).length;
   const minTot = dates.reduce((a, k) => a + (log[k].min || 0), 0);
   const card = (children, st) => h("div", { className: "card", style: Object.assign({ marginBottom: 12 }, st || {}) }, children);
-  const exRow = (it, idx, sess) => { const e = fitEx(it.id); const o = open === sess + "-" + idx; return h("div", { key: idx, onClick: () => setOpen(o ? null : sess + "-" + idx), style: { padding: "10px 0", borderTop: idx ? "1px solid var(--line)" : "none", cursor: "pointer" } }, h("div", { style: { display: "flex", alignItems: "center", gap: 10 } }, h("span", { style: { width: 22, height: 22, borderRadius: 7, background: "var(--accent)", color: "var(--accent-ink)", fontWeight: 900, fontSize: 11, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 } }, idx + 1), h(FitAnim, { id: it.id, sm: 88 }), h("div", { style: { flex: 1 } }, h("div", { style: { fontWeight: 800, fontSize: 14.5 } }, e[1]), h("div", { style: { fontSize: 11, color: "var(--muted)" } }, (FIT_MN[e[2]] || "كارديو") + " • " + fitSets(it, idx, Math.min(wk, 12)) + " × " + it.reps))), o && h("div", { onClick: ev => ev.stopPropagation(), style: { background: "#0a1128", borderRadius: 14, padding: 10, marginTop: 8, color: "#fff" } }, h(FitInfo, { id: it.id }))); };
-  const tabs = [["today", "اليوم"], ["plan", "الخطة"], ["meals", "الأكل"], ["walk", "المشي"], ["prog", "تقدّمي"]];
+  const sec = (t, n) => h("div", { className: "fx-sec" }, h("span", null, t), n != null ? h("span", { className: "fx-num", style: { opacity: .85 } }, n) : null, h("em", null));
+  const tile = (icon, color, value, label) => h("div", { className: "fx-tile" },
+    h("div", { style: { display: "flex", justifyContent: "center", color: color } }, h(FitIco, { n: icon, s: 17 })),
+    h("b", null, value), h("span", null, label));
+  const exGroup = id => /^wu_/.test(String(id)) ? "warm" : /^cd_/.test(String(id)) ? "cool" : (id === "cardio" || id === "rope") ? "cardio" : "main";
+  const GRP = { warm: "إحماء", main: "التمرين الأساسي", cardio: "كارديو", cool: "إطالة وتهدئة" };
+  const DSHORT = ["سبت", "أحد", "اثن", "ثلا", "أرب", "خمي", "جمع"];
+  const rng = (a, b) => h("span", { className: "fx-num" }, a + "–" + b);
+  const dayOn = i => (pf.days.find(x => x.i === i) || {}).on;
+  const dayTime = i => { const d = pf.days.find(x => x.i === i) || {}; return d.on ? (d.time || "") : ""; };
+  const dayTile = (i, done, planned, time, isToday) => h("div", { key: i, className: "fx-day" },
+    h("b", { className: (done ? "on" : "") + (planned && !done ? " planned" : ""), style: isToday ? { boxShadow: "0 0 0 2px var(--accent2)" } : null }, DSHORT[i] || ""),
+    h("i", null, done ? h("span", { style: { display: "flex", justifyContent: "center", color: "var(--ok)" } }, h(FitIco, { n: "check", s: 11 })) : (planned ? (time || "تمرين") : "راحة")));
+  const grouped = list => {
+    const m = {};
+    list.forEach((it, i) => { const g = exGroup(it.id); (m[g] = m[g] || []).push({ it, i }); });
+    return ["warm", "main", "cardio", "cool"].filter(g => m[g]).map(g => ({ g, rows: m[g] }));
+  };
+  const exRow = (it, idx, sess) => {
+    const e = fitEx(it.id) || FIT_CARDIO; const o = open === sess + "-" + idx;
+    return h("div", { key: sess + "-" + idx },
+      h("div", { className: "fx-row", onClick: () => setOpen(o ? null : sess + "-" + idx) },
+        h("div", { className: "fx-ix" }, h("span", { className: "fx-num" }, idx + 1)),
+        h("div", { className: "fx-etile" }, h(FitPic, { id: it.id, sm: 44 })),
+        h("div", { style: { flex: 1, minWidth: 0, display: "flex", flexDirection: "column", justifyContent: "center", gap: 2 } },
+          h("div", { className: "fx-name" }, e[1]),
+          h("div", { className: "fx-meta" }, h("span", null, (FIT_MN[e[2]] || "كارديو") + " · "), h("span", { className: "fx-num" }, fitSets(it, idx, Math.min(wk, 12)) + " × " + it.reps))),
+        h("span", { style: { color: "var(--muted)", transition: "transform .2s", transform: o ? "rotate(-90deg)" : "none", width: 16, display: "flex", flexShrink: 0 } }, h(FitIco, { n: "chevron", s: 16 }))),
+      o && h("div", { style: { background: "#0a1128", borderRadius: 14, padding: 10, margin: "2px 0 8px", color: "#fff" }, onClick: ev => ev.stopPropagation() }, h(FitInfo, { id: it.id })));
+  };
+  const weekStrip = () => h("div", { className: "fx-week" }, FIT_DAYS.map((n, k) => dayTile(k, !!log[weekDatesFor(0)[k]], dayOn(k), dayTime(k), k === fitDayIdx())));
+  const weekDoneCal = weekDatesFor(0).filter(d => !!log[d]).length;
+  const noData = total === 0;
+  const tabs = [["today", "اليوم", "calendar"], ["plan", "الخطة", "list"], ["meals", "الأكل", "utensils"], ["walk", "المشي", "route"], ["prog", "تقدّمي", "chart"]];
   let body;
   if (tab === "today") {
-    const si = doneToday ? log[today].s : todayS;
+    const sess = todayS >= 0 ? plan.sessions[todayS] : null;
+    const moves = sess ? sess.ex.length : 0;
+    const mins = sess ? Math.round(sess.ex.length * 5.5) : 0;
+    const showImg = (todayS >= 0 && !doneToday) || FIT_GENDER === "f";
+    const heroImg = showImg ? ((todayS >= 0 && !doneToday) ? (FIT_GENDER === "f" ? "media/f/run.webp" : "media/sprint.webp") : "media/f/rest.webp") : null;
     body = h("div", { className: "fade" },
-      fit.adapt && card(h("div", null, h("div", { style: { fontWeight: 900, marginBottom: 4 } }, "⚖️ الخطة اتعدّلت حسب وزنك"), h("div", { style: { fontSize: 13, lineHeight: 1.8 } }, fit.adapt.note), h("div", { style: { fontSize: 11, color: "var(--muted)", marginTop: 4 } }, "سعراتك دلوقتي " + nut.kcal + " سعر/يوم")), { borderColor: "var(--accent)" }),
-      card(h("div", null, h("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center" } }, h("div", null, h("div", { style: { fontSize: 12, color: "var(--muted)", fontWeight: 700 } }, "الأسبوع " + Math.min(wk, 12) + " • " + ph[0]), h("div", { style: { fontSize: 20, fontWeight: 900 } }, doneToday ? "خلّصت تمرين النهارده 🎉" : todayS >= 0 ? plan.sessions[todayS].name : "النهارده يوم راحة 😴")), ((todayS >= 0 && !doneToday) || FIT_GENDER === "f") ? h("img", { src: (todayS >= 0 && !doneToday) ? (FIT_GENDER === "f" ? "media/f/run.webp" : "media/sprint.webp") : "media/f/rest.webp", alt: "", style: (todayS >= 0 && !doneToday) ? (FIT_GENDER === "f" ? { width: 78, height: 78, objectFit: "contain" } : { width: 124, height: 70, objectFit: "cover", borderRadius: 16, boxShadow: "0 6px 18px rgba(0,0,0,.35)" }) : { width: 78, height: 78, objectFit: "contain" } }) : h("span", { style: { fontSize: 34 } }, doneToday ? "✅" : "🛌")),
-        h("div", { style: { fontSize: 12.5, color: "var(--muted)", margin: "6px 0 10px" } }, doneToday ? "اتسجّل " + log[today].n + " تمرين في " + log[today].min + " دقيقة." : todayS >= 0 ? plan.sessions[todayS].ex.length + " تمرين • حوالي " + Math.round(plan.sessions[todayS].ex.length * 5.5) + " دقيقة • " + ph[1] : "الراحة جزء من البناء. تمرينك الجاي: " + nextTrain),
-        !doneToday && h("button", { className: "btn btn-primary", style: { width: "100%" }, onClick: () => setPlay(todayS >= 0 ? todayS : Math.max(0, onDays.length ? sIdx(onDays.find(d => d > fitDayIdx()) ?? onDays[0]) : 0)) }, todayS >= 0 ? "ابدأ التمرين ▶" : "تمرّن النهارده كمان ▶")), { background: "linear-gradient(135deg,#1c3a8a 0%,#0a1128 75%)", border: "1px solid rgba(91,140,255,.45)", color: "#fff", boxShadow: "0 12px 30px rgba(10,17,40,.35)", "--muted": "#a9b8e0", "--text": "#fff" }),
-      todayS >= 0 && !doneToday && card(h("div", null, h("div", { style: { fontWeight: 900, marginBottom: 4 } }, "تمارين النهارده"), plan.sessions[todayS].ex.map((it, k) => exRow(it, k, "t")))),
-      h("div", { style: { display: "flex", gap: 8 } }, h(Stat, { label: "سلسلة الالتزام", value: streak + " 🔥" }), h(Stat, { label: "الأسبوع ده", value: weekDone + "/" + onDays.length })),
-      card(h("div", { style: { display: "flex", justifyContent: "space-between" } }, last7.map((x, k) => h("div", { key: k, style: { textAlign: "center" } }, h("div", { style: { width: 30, height: 30, borderRadius: 99, background: x.on ? "var(--ok)" : "var(--card2)", border: "1px solid " + (x.plan ? "var(--accent)" : "var(--line)"), color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13 } }, x.on ? "✓" : ""), h("div", { style: { fontSize: 10, color: "var(--muted)", marginTop: 3 } }, x.k)))), { marginTop: 12 }));
+      h("div", { className: "fx-hero" },
+        h("div", { style: { display: "flex", alignItems: "flex-start", gap: 10 } },
+          h("div", { style: { flex: 1, minWidth: 0 } },
+            h("div", { className: "fx-hbadge" }, h(FitIco, { n: "calendar", s: 12 }), h("span", { className: "fx-num" }, "الأسبوع " + Math.min(wk, 12)), h("span", null, " · " + ph[0])),
+            h("div", { className: "fx-htitle" }, doneToday ? "خلّصت تمرين النهارده" : sess ? sess.name : "يوم راحة"),
+            h("div", { style: { fontSize: 12, fontWeight: 700, color: "rgba(255,255,255,.66)", marginTop: 3, lineHeight: 1.7 } },
+              doneToday ? "اتسجّل " + log[today].n + " حركة في " + log[today].min + " دقيقة" : sess ? ph[1] : "الراحة جزء من البناء · تمرينك الجاي " + nextTrain)),
+          heroImg ? h("img", { src: heroImg, alt: "", className: "fx-thumb" })
+            : h("div", { style: { width: 46, height: 46, borderRadius: 13, background: "rgba(76,214,160,.18)", border: "1px solid rgba(76,214,160,.45)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 } }, h(FitIco, { n: "check", s: 24, c: "#7ff0c0" }))),
+        h("div", { className: "fx-hmeta" },
+          h("span", { className: "fx-hpill" }, h(FitIco, { n: "clock", s: 13 }), h("span", { className: "fx-num" }, "≈ " + mins + " دقيقة")),
+          h("span", { className: "fx-hpill" }, h(FitIco, { n: "dumbbell", s: 13 }), h("span", { className: "fx-num" }, moves + " حركة"))),
+        h("div", { style: { display: "flex", alignItems: "center", gap: 10, marginBottom: 12 } },
+          h(FitRing, { pct: Math.min(wk, 12) / 12 * 100, size: 38, color: "#e8bf6a", track: "rgba(255,255,255,.16)" }),
+          h("div", { style: { flex: 1, minWidth: 0 } },
+            h("div", { style: { fontSize: 11.5, fontWeight: 800, color: "rgba(255,255,255,.72)" } }, "تقدّم الدورة · " + ph[0]),
+            h("div", { style: { height: 6, borderRadius: 99, background: "rgba(255,255,255,.15)", marginTop: 5, overflow: "hidden" } },
+              h("div", { style: { width: clamp(Math.min(wk, 12) / 12 * 100, 3, 100) + "%", height: "100%", borderRadius: 99, background: "linear-gradient(90deg,#e8bf6a,#d9a441)" } }))),
+          h("div", { style: { fontSize: 11, fontWeight: 800, color: "rgba(255,255,255,.8)" } }, h("span", { className: "fx-num" }, Math.min(wk, 12) + "/12"))),
+        !doneToday && h("button", { className: "fx-cta", onClick: () => setPlay(todayS >= 0 ? todayS : Math.max(0, onDays.length ? sIdx(onDays.find(d => d > fitDayIdx()) ?? onDays[0]) : 0)) },
+          h(FitIco, { n: "play", s: 16 }), todayS >= 0 ? "ابدأ التمرين" : "تمرّن النهارده كمان")),
+      fit.adapt && h("div", { className: "card", style: { marginBottom: 12, borderColor: "var(--accent)", display: "flex", gap: 10 } },
+        h("span", { style: { color: "var(--accent)", marginTop: 1 } }, h(FitIco, { n: "scale", s: 20 })),
+        h("div", { style: { flex: 1, minWidth: 0 } },
+          h("div", { style: { fontWeight: 900, fontSize: 13 } }, "الخطة اتعدّلت حسب وزنك"),
+          h("div", { style: { fontSize: 12.5, lineHeight: 1.8, color: "var(--muted)", marginTop: 2 } }, fit.adapt.note),
+          h("div", { style: { fontSize: 11, color: "var(--muted)", marginTop: 4 } }, "سعراتك دلوقتي " + nut.kcal + " سعر/يوم"))),
+      h("div", { className: "fx-tiles", style: { marginBottom: noData ? 6 : 12 } },
+        tile("flame", "#e08a3c", noData ? "—" : streak, "سلسلة الالتزام"),
+        tile("check", "var(--ok)", weekDoneCal + "/" + onDays.length, "الأسبوع ده"),
+        tile("weight", "var(--accent2)", kgNow ? fmt(kgNow, 1) : "—", "وزنك (كجم)")),
+      noData && h("div", { style: { display: "flex", gap: 7, alignItems: "flex-start", fontSize: 11.5, color: "var(--muted)", margin: "0 2px 12px", lineHeight: 1.7 } },
+        h("span", { style: { marginTop: 2 } }, h(FitIco, { n: "info", s: 13 })), "لسه مفيش تمارين متسجّلة — أول ما تخلّص تمرين هتظهر أرقامك وسلسلتك هنا."),
+      card(h("div", null,
+        h("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 } },
+          h("div", { style: { fontWeight: 900, fontSize: 13.5 } }, "أيام الأسبوع"),
+          h("span", { className: "fx-chip" }, h(FitIco, { n: "dumbbell", s: 11 }), h("span", { className: "fx-num" }, weekDoneCal + "/" + onDays.length))),
+        weekStrip())),
+      todayS >= 0 && !doneToday && card(h("div", null,
+        h("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 2 } },
+          h("div", { style: { fontWeight: 900, fontSize: 14.5 } }, "تمارين النهارده"),
+          h("span", { className: "fx-chip" }, h("span", { className: "fx-num" }, moves + " حركة"))),
+        grouped(plan.sessions[todayS].ex).map(gp => h("div", { key: gp.g },
+          sec(GRP[gp.g], gp.rows.length),
+          gp.rows.map(r => exRow(r.it, r.i, "t")))))));
   } else if (tab === "plan") {
-    body = h("div", { className: "fade" }, plan.note && card(h("div", { style: { fontSize: 12.5, lineHeight: 1.9 } }, "👤 " + plan.note)), card(h("div", null, h("div", { style: { fontWeight: 900, fontSize: 13, marginBottom: 8 } }, "شخصية التمرين"), h("div", { style: { display: "flex", gap: 6, flexWrap: "wrap" } }, [["human", "🧍", "إنسان"], ["dog", "🐶", "كلب"], ["cat", "🐱", "قطة"], ["bear", "🐻", "دب"]].map(([k, em, nm]) => h("button", { key: k, onClick: () => set("fit", d => Object.assign({}, d, { char: k })), className: "btn " + (FIT_CHAR === k ? "btn-primary" : "btn-ghost"), style: { padding: "7px 12px", fontSize: 13 } }, em + " " + nm))))), card(h("div", null, h("div", { style: { fontWeight: 900 } }, "خطتك • ١٢ أسبوع"), h("div", { style: { fontSize: 12.5, color: "var(--muted)", marginTop: 4, lineHeight: 1.8 } }, "أسبوع ١–٤ تأسيس • ٥–٨ بناء (سيت زيادة في أول تمرينين) • ٩–١٢ تكثيف. إنت دلوقتي في الأسبوع " + Math.min(wk, 12) + (wk > 12 ? " — خلّصت الدورة، جدّد الخطة!" : ".")), h(Bar, { pct: Math.min(wk, 12) / 12 * 100 }))),
-      plan.sessions.map((s, si) => card(h("div", null, h("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 } }, h("div", { style: { fontWeight: 900 } }, "اليوم " + (si + 1) + " • " + s.name), h("span", { className: "chip", style: { cursor: "default" } }, onDays[si] != null ? FIT_DAYS[onDays[si]] + " " + (pf.days.find(x => x.i === onDays[si]) || {}).time : "")), s.ex.map((it, k) => exRow(it, k, "p" + si))))),
-      h("div", { style: { display: "grid", gap: 8 } }, h("button", { className: "btn btn-ghost", onClick: () => { setDr(JSON.parse(JSON.stringify({ days: pf.days }))); setSheet("rem"); } }, "⏰ مواعيد التذكير (أي وقت تحبه)"), h("button", { className: "btn btn-ghost", onClick: () => { setDr({ equip: pf.equip || "none", eqParts: pf.eqParts || [], dbMax: pf.dbMax || 10 }); setSheet("eq"); } }, "🎒 أدواتي (دمبل / حبل نط…)"), h("button", { className: "btn btn-ghost", onClick: () => setWiz(true) }, "✏️ عدّل إجاباتي وأعد بناء الخطة"), h("button", { className: "btn btn-ghost", onClick: () => { const np = fitBuildPlan(pf, plan.cardio); np.refKg = plan.refKg; set("fit", d => Object.assign({}, d, { plan: np })); toast("اتجدّدت الخطة (أسبوع ١ من النهارده)."); } }, "🔄 جدّد الدورة من أسبوع ١")));
+    body = h("div", { className: "fade" },
+      card(h("div", null,
+        h("div", { style: { display: "flex", alignItems: "center", gap: 12 } },
+          h("div", { style: { flex: 1, minWidth: 0 } },
+            h("div", { style: { fontSize: 11.5, fontWeight: 800, color: "var(--muted)" } }, "خطتك · 12 أسبوع"),
+            h("div", { style: { fontSize: 17, fontWeight: 900, marginTop: 2 } }, "الأسبوع " + Math.min(wk, 12) + " · " + ph[0]),
+            h("div", { style: { fontSize: 11.5, color: "var(--muted)", marginTop: 3 } }, h("span", { className: "fx-num" }, onDays.length + " أيام في الأسبوع"))),
+          h(FitRing, { pct: Math.min(wk, 12) / 12 * 100, size: 50, color: "var(--accent)" })),
+        h("div", { style: { fontSize: 12.5, color: "var(--muted)", lineHeight: 1.85, margin: "10px 0" } }, "أسبوع ", rng(1, 4), " تأسيس • ", rng(5, 8), " بناء (سيت زيادة في أول تمرينين) • ", rng(9, 12), " تكثيف.", wk > 12 ? " خلّصت الدورة، جدّد الخطة!" : ""),
+        weekStrip())),
+      plan.note && card(h("div", { style: { display: "flex", gap: 10 } },
+        h("span", { style: { color: "var(--accent)", marginTop: 1 } }, h(FitIco, { n: "target", s: 19 })),
+        h("div", { style: { fontSize: 12.5, lineHeight: 1.9, color: "var(--muted)" } }, plan.note))),
+      card(h("div", null,
+        h("div", { style: { fontWeight: 900, fontSize: 13.5, marginBottom: 10 } }, "شخصية التمرين"),
+        h("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr", gap: 6 } },
+          [["human", "إنسان", "#e8c9a8"], ["dog", "كلب", "#ecc9a0"], ["cat", "قطة", "#f6c48a"], ["bear", "دب", "#cfa47a"]].map(([k, nm, dot]) =>
+            h("button", { key: k, onClick: () => set("fit", d => Object.assign({}, d, { char: k })), style: { padding: "9px 4px", borderRadius: 12, border: "1px solid " + (FIT_CHAR === k ? "var(--accent)" : "var(--line)"), background: FIT_CHAR === k ? "var(--accent)" : "var(--card2)", color: FIT_CHAR === k ? "var(--accent-ink)" : "var(--muted)", fontWeight: 800, fontSize: 12, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 5 } },
+              h("span", { style: { width: 9, height: 9, borderRadius: 99, background: dot, flexShrink: 0 } }), nm))))),
+      h("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", margin: "2px 2px 8px" } },
+        h("div", { style: { fontWeight: 900, fontSize: 14 } }, "خطة الأسبوع"),
+        h("span", { className: "fx-chip" }, h("span", { className: "fx-num" }, plan.sessions.length + " تمرين"))),
+      plan.sessions.map((s, si) => card(h("div", null,
+        h("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 2 } },
+          h("div", { style: { minWidth: 0 } },
+            h("div", { style: { fontWeight: 900, fontSize: 14.5 } }, "اليوم " + (si + 1) + " · " + s.name),
+            h("div", { style: { fontSize: 11.5, color: "var(--muted)", marginTop: 2 } }, h("span", { className: "fx-num" }, s.ex.length + " حركة · ≈ " + Math.round(s.ex.length * 5.5) + " دقيقة"))),
+          onDays[si] != null ? h("span", { className: "fx-chip", style: { borderColor: "var(--accent)", color: "var(--accent)" } }, h(FitIco, { n: "calendar", s: 11 }), FIT_DAYS[onDays[si]] + " " + ((pf.days.find(x => x.i === onDays[si]) || {}).time || "")) : null),
+        grouped(s.ex).map(gp => h("div", { key: gp.g }, sec(GRP[gp.g], gp.rows.length), gp.rows.map(r => exRow(r.it, r.i, "p" + si))))))),
+      card(h("div", { style: { display: "grid", gap: 8 } },
+        h("button", { className: "fx-btn", onClick: () => { setDr(JSON.parse(JSON.stringify({ days: pf.days }))); setSheet("rem"); } }, h(FitIco, { n: "bell", s: 18 }), "مواعيد التذكير", h("span", { className: "fx-chev" }, h(FitIco, { n: "chevron", s: 16 }))),
+        h("button", { className: "fx-btn", onClick: () => { setDr({ equip: pf.equip || "none", eqParts: pf.eqParts || [], dbMax: pf.dbMax || 10 }); setSheet("eq"); } }, h(FitIco, { n: "backpack", s: 18 }), "أدواتي (دمبل / حبل نط…)", h("span", { className: "fx-chev" }, h(FitIco, { n: "chevron", s: 16 }))),
+        h("button", { className: "fx-btn", onClick: () => setWiz(true) }, h(FitIco, { n: "pencil", s: 18 }), "عدّل إجاباتي وأعد بناء الخطة", h("span", { className: "fx-chev" }, h(FitIco, { n: "chevron", s: 16 }))),
+        h("button", { className: "fx-btn", onClick: () => { const np = fitBuildPlan(pf, plan.cardio); np.refKg = plan.refKg; set("fit", d => Object.assign({}, d, { plan: np })); toast("اتجدّدت الخطة (أسبوع 1 من النهارده)."); } }, h(FitIco, { n: "refresh", s: 18 }), "جدّد الدورة من أسبوع ١", h("span", { className: "fx-chev" }, h(FitIco, { n: "chevron", s: 16 }))))));
   } else if (tab === "meals") {
     const mp = fitMealPlan(nut)[mday];
+    const MICO = ["sun", "utensils", "apple", "moon"];
     body = h("div", { className: "fade" },
-      h("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 12 } }, h(Stat, { label: "سعراتك/يوم", value: nut.kcal }), h(Stat, { label: "بروتين", value: nut.protein + " جم" }), h(Stat, { label: "كارب", value: nut.carb + " جم" }), h(Stat, { label: "دهون", value: nut.fat + " جم" })),
-      card(h("div", { style: { fontSize: 13, lineHeight: 1.9 } }, "💧 المياه: " + nut.water + " لتر يوميًا", h("br"), "🔥 حرق جسمك الأساسي: " + nut.bmr + " • الإجمالي مع نشاطك: " + nut.tdee, fit.adj ? h("div", { style: { color: "var(--accent2)", marginTop: 4 } }, "تعديل من الميزان: " + (fit.adj > 0 ? "+" : "") + fit.adj + " سعر") : null)),
-      h("div", { style: { display: "flex", gap: 6, overflowX: "auto", marginBottom: 10, paddingBottom: 4 } }, FIT_DAYS.map((n, k) => h("button", { key: k, className: "chip" + (mday === k ? " on" : ""), onClick: () => setMday(k) }, n))),
-      card(h("div", null, mp.meals.map((m, k) => h("div", { key: k, style: { padding: "10px 0", borderTop: k ? "1px solid var(--line)" : "none" } }, h("div", { style: { display: "flex", justifyContent: "space-between" } }, h("b", null, m.t), h("span", { style: { color: "var(--muted)", fontSize: 12 } }, "≈ " + m.kcal + " سعر")), h("div", { style: { fontSize: 13.5, marginTop: 3, lineHeight: 1.7 } }, m.txt), h("div", { style: { fontSize: 11.5, color: "var(--accent2)", marginTop: 2 } }, "حجم الحصة ×" + m.sc))))),
-      h("button", { className: "btn btn-primary", style: { width: "100%", marginBottom: 8 }, onClick: () => {
+      card(h("div", null,
+        h("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr", gap: 4 } },
+          [["سعرات", nut.kcal, "var(--accent)", "bolt"], ["بروتين", nut.protein + "ج", "#3b82f6", "dumbbell"], ["كارب", nut.carb + "ج", "var(--accent2)", "spark"], ["دهون", nut.fat + "ج", "#e08a3c", "droplet"]].map(([l, v, c, ic]) =>
+            h("div", { key: l, style: { textAlign: "center", padding: "4px 2px" } },
+              h("div", { style: { display: "flex", justifyContent: "center", color: c } }, h(FitIco, { n: ic, s: 16 })),
+              h("div", { style: { fontSize: 17, fontWeight: 900, marginTop: 3, lineHeight: 1.2 } }, h("span", { className: "fx-num" }, v)),
+              h("div", { style: { fontSize: 10.5, color: "var(--muted)", fontWeight: 700, marginTop: 1 } }, l)))),
+        h("div", { style: { display: "flex", gap: 8, marginTop: 10, paddingTop: 10, borderTop: "1px solid var(--line)" } },
+          h("div", { style: { flex: 1, display: "flex", alignItems: "center", gap: 7, fontSize: 11.5, color: "var(--muted)", fontWeight: 700 } }, h("span", { style: { color: "#3b82f6" } }, h(FitIco, { n: "droplet", s: 15 })), "مياه ", h("b", { className: "fx-num", style: { color: "var(--text)" } }, nut.water + " لتر")),
+          h("div", { style: { flex: 1, display: "flex", alignItems: "center", gap: 7, fontSize: 11.5, color: "var(--muted)", fontWeight: 700 } }, h("span", { style: { color: "#e08a3c" } }, h(FitIco, { n: "flame", s: 15 })), "حرق ", h("b", { className: "fx-num", style: { color: "var(--text)" } }, nut.tdee))),
+        h("div", { style: { fontSize: 11, color: "var(--muted)", marginTop: 6 } }, h("span", { className: "fx-num" }, "جسمك الأساسي " + nut.bmr + " سعر · مع نشاطك " + nut.tdee + " سعر"),
+          fit.adj ? h("span", { style: { color: "var(--accent2)" } }, " · تعديل من الميزان " + (fit.adj > 0 ? "+" : "") + fit.adj) : null))),
+      h("div", { style: { display: "flex", gap: 6, overflowX: "auto", margin: "0 -2px 12px", padding: "2px 2px 4px" } },
+        FIT_DAYS.map((n, k) => h("button", { key: k, onClick: () => setMday(k), style: { flexShrink: 0, minWidth: 58, padding: "8px 10px", borderRadius: 12, border: "1px solid " + (mday === k ? "var(--accent)" : "var(--line)"), background: mday === k ? "var(--accent)" : "var(--card)", color: mday === k ? "var(--accent-ink)" : "var(--muted)", fontWeight: 800, fontSize: 12, cursor: "pointer" } }, n))),
+      card(h("div", null,
+        h("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 4 } },
+          h("div", { style: { fontWeight: 900, fontSize: 14 } }, "خطة يوم " + FIT_DAYS[mday]),
+          h("span", { className: "fx-chip" }, h("span", { className: "fx-num" }, "≈ " + nut.kcal + " سعر"))),
+        mp.meals.map((m, k) => h("div", { key: k, className: "fx-row", style: { cursor: "default", alignItems: "flex-start" } },
+          h("div", { style: { width: 32, height: 32, borderRadius: 10, background: "var(--card2)", border: "1px solid var(--line)", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--accent)", flexShrink: 0 } }, h(FitIco, { n: MICO[k] || "utensils", s: 16 })),
+          h("div", { style: { flex: 1, minWidth: 0 } },
+            h("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 } },
+              h("div", { className: "fx-name" }, m.t),
+              h("span", { className: "fx-num", style: { fontSize: 11.5, color: "var(--muted)", fontWeight: 800 } }, "≈ " + m.kcal + " سعر")),
+            h("div", { style: { fontSize: 13, marginTop: 3, lineHeight: 1.75, color: "var(--text)" } }, m.txt),
+            h("span", { className: "fx-chip", style: { marginTop: 5 } }, "حجم الحصة ×", h("span", { className: "fx-num" }, m.sc))))))),
+      h("button", { className: "btn btn-primary", style: { width: "100%", marginBottom: 8, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }, onClick: () => {
         if (!confirm("أنقل خطة الأسبوع ده لـ«تنظيم الوجبات»؟ (هتتكتب على فطار/غداء/عشاء الأسبوع ده)")) return;
         const dts = weekDatesFor(0), mpA = fitMealPlan(nut);
-        set("meals", d => { const x = d || {}; const p2 = Object.assign({}, x.plan || {}); dts.forEach((dt, i) => { const m = mpA[i].meals; const fm = q => q.txt + " (×" + q.sc + " ≈" + q.kcal + " سعر)"; p2[dt] = Object.assign({}, p2[dt] || {}, { breakfast: fm(m[0]), lunch: fm(m[1]), dinner: fm(m[3]), drinks: "مياه " + nut.water + " لتر", notes: "سناك: " + fm(m[2]) + " • إجمالي اليوم ≈" + nut.kcal + " سعر" }); }); return Object.assign({}, x, { plan: p2 }); });
-        toast("اتنقلت الخطة لتنظيم الوجبات ✅"); } }, "📤 انقل خطة الأسبوع لتنظيم الوجبات"),
-      h("button", { className: "btn btn-ghost", style: { width: "100%" }, disabled: aiBusy, onClick: async () => { setAiBusy(true); try { setAiTxt(await askAI("اعمل لي خطة أكل ليوم واحد بالأكل المصري البسيط بحوالي " + nut.kcal + " سعر وبروتين " + nut.protein + " جم لشخص هدفه " + ({ build: "بناء عضل", lose: "خسارة وزن", fit: "محافظة على اللياقة" }[pf.goal]) + "، وزنه " + kgNow + " كجم. " + (pf.extra ? "ملاحظات: " + pf.extra + ". " : "") + "اتكلم بالعامية المصرية وقسّم لفطار/غدا/سناك/عشا بأرقام تقريبية، ومتدّيش أدوية. في الآخر جملة إن استشارة أخصائي تغذية أهم.")); } catch (e) { toast(e.message); } setAiBusy(false); } }, aiBusy ? "بفكّر…" : "✨ اطلب خطة أكل بالذكاء الاصطناعي"),
+        set("meals", d => { const x = d || {}; const p2 = Object.assign({}, x.plan || {}); dts.forEach((dt, i) => { const m = mpA[i].meals; const fm = q => q.txt + " (×" + q.sc + " ≈" + q.kcal + " سعر)"; p2[dt] = Object.assign({}, p2[dt] || {}, { breakfast: fm(m[0]), lunch: fm(m[1]), dinner: fm(m[3]), drinks: "مياه " + nut.water + " لتر", notes: "سناك: " + fm(m[2]) + " • إجمالي اليوم ≈ " + nut.kcal + " سعر" }); }); return Object.assign({}, x, { plan: p2 }); });
+        toast("اتنقلت الخطة لتنظيم الوجبات ✅"); } }, h(FitIco, { n: "send", s: 17 }), "انقل خطة الأسبوع لتنظيم الوجبات"),
+      h("button", { className: "btn btn-ghost", style: { width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }, disabled: aiBusy, onClick: async () => { setAiBusy(true); try { setAiTxt(await askAI("اعمل لي خطة أكل ليوم واحد بالأكل المصري البسيط بحوالي " + nut.kcal + " سعر وبروتين " + nut.protein + " جم لشخص هدفه " + ({ build: "بناء عضل", lose: "خسارة وزن", fit: "محافظة على اللياقة" }[pf.goal]) + "، وزنه " + kgNow + " كجم. " + (pf.extra ? "ملاحظات: " + pf.extra + ". " : "") + "اتكلم بالعامية المصرية وقسّم لفطار/غدا/سناك/عشا بأرقام تقريبية، ومتدّيش أدوية. في الآخر جملة إن استشارة أخصائي تغذية أهم.")); } catch (e) { toast(e.message); } setAiBusy(false); } }, h(FitIco, { n: "spark", s: 17 }), aiBusy ? "بفكّر…" : "اطلب خطة أكل بالذكاء الاصطناعي"),
       aiTxt && card(h("div", { style: { whiteSpace: "pre-wrap", fontSize: 13.5, lineHeight: 1.9 } }, aiTxt), { marginTop: 12 }));
   } else if (tab === "walk") {
     body = h(StepsTab, { kg: kgNow, height: pf.height });
   } else {
     const dW = lastW && wEntries.length > 1 ? Math.round((lastW - wEntries[0].kg) * 10) / 10 : 0;
-    body = h("div", { className: "fade" }, h("div", { style: { display: "flex", gap: 8, marginBottom: 12 } }, h(Stat, { label: "تمارين خلّصتها", value: total }), h(Stat, { label: "دقايق تمرين", value: minTot })),
-      h("div", { style: { display: "flex", gap: 8, marginBottom: 12 } }, h(Stat, { label: "وزنك الحالي", value: (kgNow || "—") + " كجم", sub: dW ? (dW > 0 ? "+" : "") + dW + " كجم من أول قياس" : "" }), h(Stat, { label: "BMI", value: (fitBmi(kgNow, pf.height) || 0).toFixed(1), sub: fitBmiInfo(fitBmi(kgNow, pf.height))[0] })),
-      card(h("div", { style: { fontSize: 13, lineHeight: 1.9 } }, "⚖️ لما تسجّل وزنك الجديد في «وزني وتخسيسي» الخطة وسعراتك بيتعدّلوا تلقائي (لو الفرق ١٫٥ كجم أو أكتر).", h("div", { style: { marginTop: 8 } }, h("button", { className: "btn btn-primary", onClick: () => go("weight") }, "سجّل وزن دلوقتي")))),
-
-      card(h("div", null, h("div", { style: { fontWeight: 900, marginBottom: 8 } }, "📏 قياسات الجسم (سم)"),
-        h("div", { style: { display: "flex", gap: 8 } }, [["waist", "الوسط"], ["chest", "الصدر"], ["arm", "الدراع"]].map(([k, t]) => h("input", { key: k, type: "number", inputMode: "decimal", placeholder: t, value: mf[k], onChange: e => setMf(Object.assign({}, mf, { [k]: e.target.value })), style: { flex: 1, minWidth: 0, padding: 10, borderRadius: 10, border: "1px solid var(--line)", background: "var(--card2)", color: "var(--text)" } }))),
+    const bmi = fitBmi(kgNow, pf.height); const bi = fitBmiInfo(bmi);
+    body = h("div", { className: "fade" },
+      card(h("div", null,
+        h("div", { style: { display: "flex", alignItems: "center", gap: 12 } },
+          h("div", { style: { flex: 1, minWidth: 0 } },
+            h("div", { style: { fontSize: 11.5, fontWeight: 800, color: "var(--muted)" } }, "وزنك الحالي"),
+            h("div", { style: { display: "flex", alignItems: "baseline", gap: 5, marginTop: 1 } },
+              h("span", { style: { fontSize: 30, fontWeight: 900, lineHeight: 1.1 } }, h("span", { className: "fx-num" }, fmt(kgNow, 1))),
+              h("span", { style: { fontSize: 12.5, fontWeight: 800, color: "var(--muted)" } }, "كجم")),
+            dW ? h("span", { className: "fx-chip", style: { marginTop: 6, color: dW < 0 ? "var(--ok)" : "var(--warn)", borderColor: "currentColor" } }, h("span", { className: "fx-num" }, (dW > 0 ? "+" : "") + dW + " كجم"), " من أول قياس") : null),
+          h("div", { style: { textAlign: "center", flexShrink: 0 } },
+            h(FitRing, { pct: bmi ? clamp((bmi - 15) / 25 * 100, 4, 100) : 0, size: 58, color: bi[1] }),
+            h("div", { style: { fontSize: 10.5, fontWeight: 800, color: "var(--muted)", marginTop: 4 } }, "BMI ", h("span", { className: "fx-num" }, bmi ? fmt(bmi, 1) : "—"), " · " + bi[0]))),
+        h("div", { style: { display: "flex", gap: 8, marginTop: 12 } },
+          tile("dumbbell", "var(--accent)", total, "تمارين خلّصتها"),
+          tile("clock", "var(--accent2)", minTot, "دقايق تمرين")),
+        h("button", { className: "fx-btn", style: { marginTop: 10, background: "var(--card2)" }, onClick: () => go("weight") }, h(FitIco, { n: "scale", s: 18 }), "سجّل وزن دلوقتي", h("span", { className: "fx-chev" }, h(FitIco, { n: "chevron", s: 16 }))),
+        h("div", { style: { fontSize: 11, color: "var(--muted)", lineHeight: 1.8, marginTop: 8 } }, "لما تسجّل وزنك الجديد في «وزني وتخسيسي» الخطة وسعراتك بيتعدّلوا تلقائي (لو الفرق ١٫٥ كجم أو أكتر)."))),
+      card(h("div", null,
+        h("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 } },
+          h("div", { style: { fontWeight: 900, fontSize: 13.5 } }, "قياسات الجسم (سم)"),
+          h(FitIco, { n: "ruler", s: 17, c: "var(--muted)" })),
+        h("div", { style: { display: "flex", gap: 8 } },
+          [["waist", "الوسط"], ["chest", "الصدر"], ["arm", "الدراع"]].map(([k, t]) => h("div", { key: k, style: { flex: 1, minWidth: 0 } },
+            h("div", { style: { fontSize: 10.5, color: "var(--muted)", fontWeight: 700, marginBottom: 4 } }, t),
+            h("input", { type: "number", inputMode: "decimal", placeholder: "—", value: mf[k], onChange: e => setMf(Object.assign({}, mf, { [k]: e.target.value })), style: { padding: "9px 8px", borderRadius: 10, textAlign: "center", fontSize: 14 } })))),
         h("button", { className: "btn btn-primary", style: { width: "100%", marginTop: 8 }, onClick: () => { const e = { date: today }; ["waist", "chest", "arm"].forEach(k => { const v = num(mf[k]); if (v > 0) e[k] = v; }); if (Object.keys(e).length < 2) return toast("اكتب قياس واحد على الأقل."); set("fit", d => Object.assign({}, d, { meas: ((d && d.meas) || []).filter(x => x.date !== today).concat(e) })); setMf({ waist: "", chest: "", arm: "" }); toast("اتسجّل ✓"); } }, "سجّل القياس"),
         [["waist", "الوسط", "#f59e0b"], ["chest", "الصدر", "#3b82f6"], ["arm", "الدراع", "#22c55e"]].map(([k, t, c]) => { const ser = (fit.meas || []).filter(x => x[k] > 0).map(x => x[k]); if (!ser.length) return null; const mn = Math.min.apply(null, ser) - 1, mx = Math.max.apply(null, ser) + 1; const pts = ser.map((v, q) => [ser.length > 1 ? 10 + q * 280 / (ser.length - 1) : 150, 50 - (v - mn) / (mx - mn) * 40]); const dl = Math.round((ser[ser.length - 1] - ser[0]) * 10) / 10;
-          return h("div", { key: k, style: { marginTop: 12 } }, h("div", { style: { display: "flex", justifyContent: "space-between", fontSize: 13 } }, h("b", null, t), h("span", { style: { color: "var(--muted)" } }, ser[ser.length - 1] + " سم" + (ser.length > 1 ? " (" + (dl > 0 ? "+" : "") + dl + ")" : ""))),
-            h("svg", { viewBox: "0 0 300 60", width: "100%", height: 60 }, h("polyline", { points: pts.map(p => p.join(",")).join(" "), fill: "none", stroke: c, strokeWidth: 3, strokeLinecap: "round", strokeLinejoin: "round" }), pts.map((p, q) => h("circle", { key: q, cx: p[0], cy: p[1], r: 3.5, fill: c })))); }))),
-      card(h("div", null, h("div", { style: { fontWeight: 900, marginBottom: 6 } }, "🏋️ آخر أوزانك"), Object.keys(fit.hist || {}).length ? Object.entries(fit.hist).slice(-8).reverse().map(([k, v]) => h("div", { key: k, style: { display: "flex", justifyContent: "space-between", padding: "6px 0", borderTop: "1px solid var(--line)", fontSize: 13 } }, h("span", null, (FIT_EXB[k] || [])[1] || k), h("span", { style: { color: "var(--muted)" } }, (v.kg ? v.kg + " كجم × " : "") + (v.reps || []).join("/")))) : h(Empty, { icon: "📈", text: "هتتسجّل أوزانك وتكراراتك أول ما تخلّص تمرين." }))),
-      card(h("div", null, h("div", { style: { fontWeight: 900, marginBottom: 6 } }, "آخر التمارين"), dates.length ? dates.slice(-8).reverse().map(k => h("div", { key: k, style: { display: "flex", justifyContent: "space-between", padding: "7px 0", borderTop: "1px solid var(--line)", fontSize: 13 } }, h("span", null, k + " • " + log[k].name), h("span", { style: { color: "var(--muted)" } }, log[k].min + " د"))) : h(Empty, { icon: "🏋️", text: "لسه مفيش تمارين متسجّلة — ابدأ أول تمرين!" }))));
+          return h("div", { key: k, style: { marginTop: 14 } }, h("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: 12.5 } }, h("b", null, t), h("span", { style: { color: "var(--muted)", fontWeight: 800 } }, h("span", { className: "fx-num" }, ser[ser.length - 1] + " سم"), ser.length > 1 ? h("span", { className: "fx-num", style: { color: dl > 0 ? "var(--warn)" : "var(--ok)", background: dl > 0 ? "rgba(178,122,20,.16)" : "rgba(35,150,106,.16)", padding: "1px 7px", borderRadius: 99, marginInlineStart: 7, fontSize: 11 } }, (dl > 0 ? "+" : "") + dl + " سم") : null)),
+            h("svg", { viewBox: "0 0 300 60", width: "100%", height: 52, style: { marginTop: 2 } }, h("polyline", { points: pts.map(p => p.join(",")).join(" "), fill: "none", stroke: c, strokeWidth: 3, strokeLinecap: "round", strokeLinejoin: "round" }), pts.map((p, q) => h("circle", { key: q, cx: p[0], cy: p[1], r: 3.5, fill: c })))); })))),
+      card(h("div", null,
+        h("div", { style: { fontWeight: 900, fontSize: 13.5, marginBottom: 2 } }, "آخر أوزانك"),
+        Object.keys(fit.hist || {}).length ? Object.entries(fit.hist).slice(-8).reverse().map(([k, v]) => h("div", { key: k, className: "fx-row", style: { cursor: "default" } },
+          h("div", { className: "fx-ix" }, h(FitIco, { n: "dumbbell", s: 12 })),
+          h("div", { style: { flex: 1, minWidth: 0, fontSize: 13, fontWeight: 700 } }, (FIT_EXB[k] || [])[1] || k),
+          h("span", { className: "fx-num", style: { fontSize: 12, color: "var(--muted)", fontWeight: 800 } }, (v.kg ? v.kg + " كجم × " : "") + (v.reps || []).join("/")))) : h(Empty, { icon: "📈", text: "هتتسجّل أوزانك وتكراراتك أول ما تخلّص تمرين." }))),
+      card(h("div", null,
+        h("div", { style: { fontWeight: 900, fontSize: 13.5, marginBottom: 2 } }, "آخر التمارين"),
+        dates.length ? dates.slice(-8).reverse().map(k => h("div", { key: k, className: "fx-row", style: { cursor: "default" } },
+          h("div", { className: "fx-ix" }, h(FitIco, { n: "check", s: 12 })),
+          h("div", { style: { flex: 1, minWidth: 0, fontSize: 12.5, fontWeight: 700 } }, h("span", { className: "fx-num" }, k), " · " + log[k].name),
+          h("span", { className: "fx-num", style: { fontSize: 12, color: "var(--muted)", fontWeight: 800 } }, log[k].min + " د"))) : h(Empty, { icon: "🏋️", text: "لسه مفيش تمارين متسجّلة — ابدأ أول تمرين!" })));
   }
   return h("div", null,
-    h("div", { style: { display: "flex", gap: 6, marginBottom: 12, position: "sticky", top: 58, zIndex: 10, background: "var(--bg)", padding: "4px 0" } }, tabs.map(([k, t]) => h("button", { key: k, className: "chip" + (tab === k ? " on" : ""), style: { flex: 1, minWidth: 0, padding: "7px 2px", fontSize: 12, textAlign: "center" }, onClick: () => setTab(k) }, t))),
+    h("div", { className: "fx-tabs" }, tabs.map(([k, t, ic]) => h("button", { key: k, className: "fx-tab" + (tab === k ? " on" : ""), onClick: () => setTab(k), "aria-label": t }, h(FitIco, { n: ic, s: 17 }), h("span", null, t)))),
     body, toastNode,
     sheet === "rem" && dr && h(Sheet, { title: "⏰ مواعيد التذكير", onClose: () => setSheet(null) },
       h("div", { style: { fontSize: 12, color: "var(--muted)", marginBottom: 8, lineHeight: 1.8 } }, "فعّل الأيام واختار الميعاد اللي يناسبك، وتقدر تضيف أكتر من تذكير في اليوم."),
