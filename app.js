@@ -1281,10 +1281,15 @@ function CarModule({ prof }) {
   const { get, set } = useData();
   const doc = get("car", {});
   const entries = doc.entries || [], odo = doc.odo || {}, needs = doc.needs || [], ind = doc.ind || [];
-  // سعر لتر البنزين ثابت على 26.5: مش بيتقرأ من أي قيمة محفوظة، والعمليات القديمة محفوظ فيها سعرها.
-  const PETROL_PRICE = 26.5;
-  const petrolPrice = PETROL_PRICE;
-  const upd = fn => set("car", d => fn({ entries: [], odo: {}, needs: [], ind: [], petrolPrice: PETROL_PRICE, ...(d || {}) }));
+  // ⛽ أسعار الوقود في مصر — آخر تحديث: 10 ديسمبر 2026.
+  // المصدر: بوست أسعار البنزين بعد الزيادة (egypttelegraph) — 95 = 26.5، 92 = 24.5، 80 = 22.75، سولار = 22.5.
+  // لما الأسعار تتغير تاني: عدّل الأرقام اللي تحت وخلاص، مفيش أي حاجة تانية محتاجة تتغير.
+  const FUEL_PRICES = { "95": 26.5, "92": 24.5, "80": 22.75, "سولار": 22.5 };
+  const FUEL_DEFAULT = "95";
+  const FUEL_LABEL = k => (k === "سولار" ? "سولار" : "بنزين " + k);
+  const fuelType = FUEL_PRICES[doc.fuelType] ? doc.fuelType : FUEL_DEFAULT;
+  const petrolPrice = FUEL_PRICES[fuelType];
+  const upd = fn => set("car", d => fn({ entries: [], odo: {}, needs: [], ind: [], fuelType: FUEL_DEFAULT, ...(d || {}) }));
   const [view, setView] = useState("list");
   const [m, setM] = useState(monthOf(todayStr()));
   const [scope, setScope] = useState("month");
@@ -1484,7 +1489,8 @@ function RideSection({ ind, petrolPrice, upd, m, setM, toast }) {
     body = h("div", { className: "card" },
       h("div", { style: { fontWeight: 900, fontSize: 14, marginBottom: 10 } }, "إضافة عملية جديدة"),
       h("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 7, marginBottom: 12 } }, Object.entries(IND_TYPES).map(([k, mt]) => h("button", { key: k, type: "button", className: "chip" + (t === k ? " on" : ""), style: { padding: 10 }, onClick: () => setF(x => ({ ...x, type: k })) }, mt[0] + " " + mt[1]))),
-      t === "petrol" && h(Field, { label: "سعر اللتر (ج)", hint: "سعر ثابت في التطبيق" }, h("input", { type: "number", value: petrolPrice, readOnly: true, tabIndex: -1, "aria-readonly": "true", style: { opacity: .85 } })),
+      t === "petrol" && h(Field, { label: "بتفوّل إيه؟" }, h("select", { value: fuelType, onChange: e => upd(d => ({ ...d, fuelType: e.target.value })) }, Object.keys(FUEL_PRICES).map(k => h("option", { key: k, value: k }, FUEL_LABEL(k) + " — " + FUEL_PRICES[k] + " ج")))),
+      t === "petrol" && h(Field, { label: "سعر اللتر (ج)", hint: "بيتغير لوحده حسب نوع الوقود" }, h("input", { type: "number", value: petrolPrice, readOnly: true, tabIndex: -1, "aria-readonly": "true", style: { opacity: .85 } })),
       t === "petrol" && h(Field, { label: "عدد اللترات" }, h("input", { type: "number", inputMode: "decimal", value: f.liters, onChange: e => { const l = e.target.value; setF(x => ({ ...x, liters: l, amount: num(l) > 0 && num(petrolPrice) > 0 ? String(Math.round(num(l) * num(petrolPrice) * 100) / 100) : x.amount })); }, placeholder: "مثلاً: 10" })),
       t === "petrol" && h(Field, { label: "كيلومترات التفويلة دي" }, h("input", { type: "number", inputMode: "decimal", value: f.km, onChange: e => setF(x => ({ ...x, km: e.target.value })), placeholder: "مثلاً: 100" })),
       t === "petrol" && num(f.liters) > 0 && num(f.km) > 0 && h("div", { style: { fontSize: 13, fontWeight: 800, color: "var(--ok)", margin: "-4px 0 12px" } }, "⚡ معدل الاستهلاك: " + (num(f.km) / num(f.liters)).toFixed(1) + " كم/لتر"),
