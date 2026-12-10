@@ -1277,16 +1277,16 @@ function CarService({ doc, upd, curOdo, toast, dueItems }) {
       h("button", { className: "btn btn-primary", style: { width: "100%" }, onClick: saveEd }, "حفظ")));
 }
 
+// ⛽ أسعار الوقود في مصر — آخر تحديث: 10 ديسمبر 2026.
+// المصدر: بوست أسعار البنزين بعد الزيادة (egypttelegraph) — 95 = 26.5، 92 = 24.5، 80 = 22.75، سولار = 22.5.
+// لما الأسعار تتغير تاني: عدّل الأرقام اللي تحت وخلاص، مفيش أي حاجة تانية محتاجة تتغير.
+const FUEL_PRICES = { "95": 26.5, "92": 24.5, "80": 22.75, "سولار": 22.5 };
+const FUEL_DEFAULT = "95";
+const FUEL_LABEL = k => (k === "سولار" ? "سولار" : "بنزين " + k);
 function CarModule({ prof }) {
   const { get, set } = useData();
   const doc = get("car", {});
   const entries = doc.entries || [], odo = doc.odo || {}, needs = doc.needs || [], ind = doc.ind || [];
-  // ⛽ أسعار الوقود في مصر — آخر تحديث: 10 ديسمبر 2026.
-  // المصدر: بوست أسعار البنزين بعد الزيادة (egypttelegraph) — 95 = 26.5، 92 = 24.5، 80 = 22.75، سولار = 22.5.
-  // لما الأسعار تتغير تاني: عدّل الأرقام اللي تحت وخلاص، مفيش أي حاجة تانية محتاجة تتغير.
-  const FUEL_PRICES = { "95": 26.5, "92": 24.5, "80": 22.75, "سولار": 22.5 };
-  const FUEL_DEFAULT = "95";
-  const FUEL_LABEL = k => (k === "سولار" ? "سولار" : "بنزين " + k);
   const fuelType = FUEL_PRICES[doc.fuelType] ? doc.fuelType : FUEL_DEFAULT;
   const petrolPrice = FUEL_PRICES[fuelType];
   const upd = fn => set("car", d => fn({ entries: [], odo: {}, needs: [], ind: [], fuelType: FUEL_DEFAULT, ...(d || {}) }));
@@ -1419,7 +1419,7 @@ function CarModule({ prof }) {
       done.length > 0 && head("dh", "✅ اتعمل (" + done.length + ")"),
       done.map(row)]);
   }
-  else if (view === "ind") body = h(RideSection, { ind, petrolPrice, upd, m, setM, toast });
+  else if (view === "ind") body = h(RideSection, { ind, petrolPrice, fuelType, upd, m, setM, toast });
   else if (view === "stats") {
     const byMon = {}; all.forEach(e => { const k = monthOf(e.date); (byMon[k] = byMon[k] || { total: 0, cnt: 0 }); byMon[k].total += e.amount; byMon[k].cnt++; });
     const byY = {}; all.forEach(e => { const y = e.date.slice(0, 4); byY[y] = (byY[y] || 0) + e.amount; });
@@ -1449,7 +1449,7 @@ function CarModule({ prof }) {
 }
 
 // ── النقل الذكي (إندرايف / أوبر): أوردرات وبنزين وضريبة ونفخ كاوتش ──
-function RideSection({ ind, petrolPrice, upd, m, setM, toast }) {
+function RideSection({ ind, petrolPrice, fuelType = FUEL_DEFAULT, upd, m, setM, toast }) {
   const [view, setView] = useState("month");
   const [f, setF] = useState({ type: "order", amount: "", date: todayStr(), note: "", liters: "", km: "" });
   const summarize = list => { const o = { orders: 0, rev: 0, petrol: 0, fills: 0, tax: 0, tire: 0, liters: 0, km: 0, entries: list }; list.forEach(e => { if (e.type === "order") { o.orders += e.count || 1; o.rev += e.amount; } else if (e.type === "tax") o.tax += e.amount; else if (e.type === "tire") o.tire += e.amount; else { o.petrol += e.amount; o.fills++; if (e.liters && e.km) { o.liters += e.liters; o.km += e.km; } } }); o.net = o.rev - o.petrol - o.tax - o.tire; return o; };
